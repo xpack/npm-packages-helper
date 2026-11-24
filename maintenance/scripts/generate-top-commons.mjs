@@ -21,6 +21,8 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
+  readFileSync,
   readlinkSync,
   renameSync,
   rmSync,
@@ -87,28 +89,83 @@ const removeCommonFolder = (relativeFolderPath, projectFolderPath, options) => {
   }
 }
 
+// Returns the lstat of a path, or null if it does not exist; lstat, not
+// exists, to also see a dangling link.
+const lstatOrNull = (somePath) => {
+  try {
+    return lstatSync(somePath)
+  } catch {
+    return null
+  }
+}
+
+// Collects, recursively, the paths (relative to the merged folders) of
+// the entries of `fromFolderPath` that cannot be merged into
+// `toFolderPath`: those whose name already exists there, unless both
+// are folders (merged recursively) or both are files with the same
+// content (the destination is kept).
+const collectMergeConflicts = (fromFolderPath, toFolderPath, relativeFolderPath = '') => {
+  const conflicts = []
+  for (const name of readdirSync(fromFolderPath).sort()) {
+    const fromPath = path.join(fromFolderPath, name)
+    const toPath = path.join(toFolderPath, name)
+    const relativePath = path.join(relativeFolderPath, name)
+
+    const toStat = lstatOrNull(toPath)
+    if (toStat === null) {
+      continue
+    }
+    const fromStat = lstatSync(fromPath)
+    if (fromStat.isDirectory() && toStat.isDirectory()) {
+      conflicts.push(...collectMergeConflicts(fromPath, toPath, relativePath))
+    } else if (
+      !(
+        fromStat.isFile() &&
+        toStat.isFile() &&
+        readFileSync(fromPath).equals(readFileSync(toPath))
+      )
+    ) {
+      conflicts.push(relativePath)
+    }
+  }
+  return conflicts
+}
+
+// Moves the entries of `fromFolderPath` into `toFolderPath`, recursively
+// for folders present in both, then removes `fromFolderPath`. Must be
+// called only after collectMergeConflicts() returned no conflicts, so
+// the only entries not moved are identical files.
+const mergeFolder = (fromFolderPath, toFolderPath) => {
+  for (const name of readdirSync(fromFolderPath)) {
+    const fromPath = path.join(fromFolderPath, name)
+    const toPath = path.join(toFolderPath, name)
+
+    const toStat = lstatOrNull(toPath)
+    if (toStat === null) {
+      renameSync(fromPath, toPath)
+    } else if (toStat.isDirectory()) {
+      mergeFolder(fromPath, toPath)
+    }
+  }
+  rmSync(fromFolderPath, { recursive: true, force: true })
+}
+
 // Keeps the skills in `.claude/skills`, where Claude Code looks for them,
 // and links `.github/skills` to `../.claude/skills`, so that GitHub
 // Copilot and the instruction files, which use the `.github/skills`
 // paths, find them too. The templates are generated through the link.
 // A project in the earlier layout (the skills in `.github/skills`, and
 // `.claude/skills` a link to them, or absent) is converted by moving
-// the folder; an existing `.claude/skills` that is not such a link is
-// never replaced. A failure is reported, but does not stop the
-// generation.
+// the folder. A project with its own skills in a `.claude/skills`
+// folder has the `.github/skills` folder merged into it; if an entry
+// exists in both with a different content, nothing is changed and the
+// conflicts are reported. Any other `.claude/skills` (a file, or a link
+// elsewhere) is never replaced. A failure is reported, but does not
+// stop the generation.
 const linkSkills = (projectFolderPath, options) => {
   const githubSkillsPath = path.join(projectFolderPath, '.github', 'skills')
   const claudeFolderPath = path.join(projectFolderPath, '.claude')
   const claudeSkillsPath = path.join(claudeFolderPath, 'skills')
-
-  const lstatOrNull = (somePath) => {
-    try {
-      // lstat, not exists, to also see a dangling link.
-      return lstatSync(somePath)
-    } catch {
-      return null
-    }
-  }
 
   const githubStat = lstatOrNull(githubSkillsPath)
   if (githubStat === null || githubStat.isSymbolicLink()) {
@@ -120,30 +177,47 @@ const linkSkills = (projectFolderPath, options) => {
   }
 
   const claudeStat = lstatOrNull(claudeSkillsPath)
-  if (claudeStat !== null) {
-    const isOldLink =
-      claudeStat.isSymbolicLink() &&
-      readlinkSync(claudeSkillsPath) === path.join('..', '.github', 'skills')
-    if (!isOldLink) {
+  const isOldLink =
+    claudeStat !== null &&
+    claudeStat.isSymbolicLink() &&
+    readlinkSync(claudeSkillsPath) === path.join('..', '.github', 'skills')
+  const isFolder = claudeStat !== null && claudeStat.isDirectory()
+
+  if (claudeStat !== null && !isOldLink && !isFolder) {
+    console.log(
+      'warning: .claude/skills is not a folder, .github/skills not converted to a link',
+    )
+    return
+  }
+
+  if (isFolder) {
+    const conflicts = collectMergeConflicts(githubSkillsPath, claudeSkillsPath)
+    if (conflicts.length > 0) {
       console.log(
-        'warning: .claude/skills exists, .github/skills not converted to a link',
+        'warning: .github/skills and .claude/skills differ in ' +
+          `${conflicts.join(', ')}; .github/skills not converted to a link`,
       )
       return
     }
+    console.log('merge .github/skills into .claude/skills')
+  } else {
+    console.log('mv .github/skills .claude/skills')
   }
-
-  console.log('mv .github/skills .claude/skills')
   console.log('ln -s ../.claude/skills .github/skills')
   if (options.doDryRun) {
     return
   }
 
   try {
-    mkdirSync(claudeFolderPath, { recursive: true })
-    if (claudeStat !== null) {
-      unlinkSync(claudeSkillsPath)
+    if (isFolder) {
+      mergeFolder(githubSkillsPath, claudeSkillsPath)
+    } else {
+      mkdirSync(claudeFolderPath, { recursive: true })
+      if (claudeStat !== null) {
+        unlinkSync(claudeSkillsPath)
+      }
+      renameSync(githubSkillsPath, claudeSkillsPath)
     }
-    renameSync(githubSkillsPath, claudeSkillsPath)
     symlinkSync(path.join('..', '.claude', 'skills'), githubSkillsPath, 'dir')
   } catch (error) {
     console.log(`warning: cannot link the skills: ${error.message}`)
