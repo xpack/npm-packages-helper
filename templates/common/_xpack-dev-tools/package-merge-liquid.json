@@ -22,7 +22,7 @@
     "del-cli": "^8.0.1",
     "glob": "^14.0.6",
     "json": "^11.0.0",
-    "liquidjs": "^10.30,1"
+    "liquidjs": "^10.30.1"
   },
   "repository": {
     "type": "git",
