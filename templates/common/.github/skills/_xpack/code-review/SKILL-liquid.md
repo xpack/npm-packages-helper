@@ -5,8 +5,8 @@ argument-hint: 'Optional: path, commit range, or "staged"; defaults to the uncom
 ---
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: {{ fromFilePath }};
+DO NOT EDIT! Automatically generated from template file:
+{{ fromFilePath }};
 put the project rules in .github/skills/project.md (all the skills) or
 in .github/skills/code-review/project.md (this skill only);
 see .github/skills/README.md.

@@ -1,8 +1,8 @@
 # Defaults of the Project Facts — {{ topConfig.descriptiveName }}
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: {{ fromFilePath }};
+DO NOT EDIT! Automatically generated from template file:
+{{ fromFilePath }};
 put the project rules in .github/skills/project.md; see
 .github/skills/README.md.
 -->

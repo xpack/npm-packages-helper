@@ -1,8 +1,20 @@
-# Copilot Instructions
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code)
+when working with code in this repository.
+It includes the rules common to all projects; the project-specific
+rules are in `.claude/project.md`:
+
+@.claude/project.md
+
+<!--
+DO NOT EDIT! Automatically generated from template file:
+{{ fromFilePath }}.
+-->
 
 ## Project Overview
 
-This is the **{{topConfig.descriptiveName}}** project, part of 
+This is the **{{topConfig.descriptiveName}}** project, part of
 {%- if githubProjectOrganization == 'xpack' %}
 the xPack Reproducible Build Framework.
 {%- elsif githubProjectOrganization == 'xpack-dev-tools' %}
@@ -145,7 +157,9 @@ Brace the whole group of pragmas by separator lines.
 - `/src`: Contains the C++ source code
 - `/include`: Contains the C++ header files
 - `/tests`: Contains the test suites and test cases
+{%- if topConfig.hasWebsite %}
 - `/website`: Contains the project documentation and guides
+{%- endif %}
 - `/maintenance`: Contains the project maintenance resources, which are
   not published with the package: `/maintenance/config` (the formatter
   configuration files), `/maintenance/scripts` (the maintenance scripts

@@ -1,8 +1,8 @@
 # Website API Reference Review, Shared Procedures — {{ topConfig.descriptiveName }}
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: {{ fromFilePath }};
+DO NOT EDIT! Automatically generated from template file:
+{{ fromFilePath }};
 put the project rules in .github/skills/project.md or in
 .github/skills/website-api-review/project.md;
 see .github/skills/README.md.

@@ -5,8 +5,8 @@ argument-hint: 'What the script must do, and where it goes, e.g. maintenance/scr
 ---
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: {{ fromFilePath }};
+DO NOT EDIT! Automatically generated from template file:
+{{ fromFilePath }};
 put the project rules in .github/skills/project.md (all the skills) or
 in .github/skills/create-javascript-mjs/project.md (this skill only);
 see .github/skills/README.md.

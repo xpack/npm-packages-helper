@@ -91,7 +91,8 @@ const deepMerge = (target, source) => {
 // Command line options.
 
 // Parses --init, --dry-run, --push, --restart, --xpack, --xpack-dev-tools
-// and --micro-os-plus, and returns an options object (replacing the bash
+// --micro-os-plus and --micro-os-plus-iii, and returns an options object
+// (replacing the bash
 // `parse_options()` helper, which left the same values as exported
 // environment variables).
 export const parseOptions = (argv) => {
@@ -101,6 +102,7 @@ export const parseOptions = (argv) => {
     isXpack: false,
     isXpackDevTools: false,
     isMicroOsPlus: false,
+    isMicroOsPlusIII: false,
     acceptedPath: '',
     doPush: false,
     doRestart: false,
@@ -136,6 +138,11 @@ export const parseOptions = (argv) => {
         options.acceptedPath = '_micro-os-plus'
         options.propertiesSuffix = 'MicroOsPlus'
         break
+      case '--micro-os-plus-iii':
+        options.isMicroOsPlusIII = true
+        options.acceptedPath = '_micro-os-plus-iii'
+        options.propertiesSuffix = 'MicroOsPlusIII'
+        break
       default:
         console.log(`Unsupported option ${arg}`)
     }
@@ -157,7 +164,8 @@ export const checkIfShouldIgnorePath = (relativePath, acceptedPath) => {
   const hasCategoryFolder =
     relativePath.includes('/_xpack/') ||
     relativePath.includes('/_xpack-dev-tools/') ||
-    relativePath.includes('/_micro-os-plus/')
+    relativePath.includes('/_micro-os-plus/') ||
+    relativePath.includes('/_micro-os-plus-iii/')
 
   return hasCategoryFolder && !relativePath.includes(`/${acceptedPath}/`)
 }
@@ -173,6 +181,7 @@ export const prepareToPaths = (relativeFilePath, toAbsoluteFolderPath) => {
     .replace('/_xpack/', '/')
     .replace('/_xpack-dev-tools/', '/')
     .replace('/_micro-os-plus/', '/')
+    .replace('/_micro-os-plus-iii/', '/')
     .replace('-merge-liquid', '')
     .replace('-liquid', '')
     .replace('-rawliquid', '-liquid')
@@ -393,6 +402,7 @@ export const topConfigProperties = {
     'hasWebsite',
     'isJavascript',
     'isOrganisationWeb',
+    'isSuite',
     'isTypescript',
     'isWebDeployOnly',
     'isWebPreview',
@@ -453,7 +463,7 @@ const processTopConfig = (context, options, rawTopConfig, hasConfigFile) => {
     specificArrayProperties = topConfigProperties.arrayPropertiesXpack
   } else if (options.isXpackDevTools) {
     specificArrayProperties = topConfigProperties.arrayPropertiesXpackDevTools
-  } else if (options.isMicroOsPlus) {
+  } else if (options.isMicroOsPlusIII || options.isMicroOsPlus) {
     specificArrayProperties = topConfigProperties.arrayPropertiesMicroOsPlus
   }
   for (const prop of specificArrayProperties) {
@@ -532,7 +542,7 @@ const writeTopTemplateConfig = (
     specificArrayProperties = topConfigProperties.arrayPropertiesXpack
   } else if (options.isXpackDevTools) {
     specificArrayProperties = topConfigProperties.arrayPropertiesXpackDevTools
-  } else if (options.isMicroOsPlus) {
+  } else if (options.isMicroOsPlus || options.isMicroOsPlusIII) {
     specificArrayProperties = topConfigProperties.arrayPropertiesMicroOsPlus
   }
   for (const prop of specificArrayProperties) {
@@ -896,7 +906,9 @@ export const testsConfigProperties = {
 
   booleanProperties: [
     'hasUnitCommon',
-    'hasFootprintBenchmarks'
+    'hasFootprintBenchmarks',
+    'skipMeson',
+    'skipXcdl'
   ],
 }
 
@@ -972,7 +984,14 @@ export const computeContext = ({
     process.exit(1)
   }
 
-  const context = { currentYear: new Date().getFullYear() }
+  const context = {
+    currentYear: new Date().getFullYear(),
+    // Expose the command line flags to the liquid templates.
+    isXpack: options?.isXpack === true,
+    isXpackDevTools: options?.isXpackDevTools === true,
+    isMicroOsPlus: options?.isMicroOsPlus === true,
+    isMicroOsPlusIII: options?.isMicroOsPlusIII === true,
+  }
 
   console.log()
   console.log(

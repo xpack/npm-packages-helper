@@ -343,6 +343,7 @@ const processTemplateItem = (relativeFilePath, projectFolderPath, params) => {
 
   if (context.topConfig.skipCiTests || context.packageVersion === '0.0.0') {
     skipPages.push('.github/workflows/test-ci.yml')
+    skipPages.push('.github/workflows/test-pr.yml')
   }
 
   if (!context.topConfig.hasTriggerPublish) {
@@ -507,7 +508,7 @@ const argv = process.argv.slice(2)
 // Parse --init, --dry-run, --xpack, --xpack-dev-tools, --micro-os-plus.
 const options = parseOptions(argv)
 
-if (!options.isXpack && !options.isXpackDevTools && !options.isMicroOsPlus) {
+if (!options.isXpack && !options.isXpackDevTools && !options.isMicroOsPlus && !options.isMicroOsPlusIII) {
   console.log('Unsupported configuration...')
   process.exit(1)
 }
@@ -549,6 +550,8 @@ if (options.doInit) {
   let fromAbsoluteFolderPath
   if (options.isMicroOsPlus) {
     fromAbsoluteFolderPath = path.join(templatesFolderPath, 'common', '_micro-os-plus')
+  }  else if (options.isMicroOsPlusIII) {
+    fromAbsoluteFolderPath = path.join(templatesFolderPath, 'common', '_micro-os-plus-iii')
   } else if (options.isXpack) {
     fromAbsoluteFolderPath = path.join(templatesFolderPath, 'common', '_xpack')
   } else {
@@ -603,6 +606,7 @@ if (options.doInit) {
 
   console.log()
   console.log('First time proposals...')
+  console.log();
 
   const firstTimeFolderPath = path.join(templatesFolderPath, 'first-time')
   const firstTimeSubstitutionPrefix = `${templatesRelativeFolderPath}/first-time`
