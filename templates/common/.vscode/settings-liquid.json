@@ -76,13 +76,17 @@
   "npm.exclude": [
     "**/xpacks/**",
     "**/build/**",
+{%- unless topConfig.isSuite %}
     "**/tests/**",
+{%- endunless %}
     "**/tmp/**"
   ],
   "xpack.exclude": [
     "**/xpacks/**",
     "**/build/**",
+{%- unless topConfig.isSuite %}
     "**/tests/**",
+{%- endunless %}
     "**/tmp/**"
   ],
   "files.watcherExclude": {
