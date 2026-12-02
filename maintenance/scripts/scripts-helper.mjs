@@ -374,6 +374,8 @@ export const topConfigProperties = {
     'preferredName',
     'programName',
     'upstreamDescriptiveName',
+    // The pattern of the xcdl files, for the `xcdl-export` action.
+    'xcdlExportPattern',
   ],
 
   arrayProperties: [],
@@ -410,6 +412,8 @@ export const topConfigProperties = {
     'preferShortName',
     'showTestsResults',
     'skipCiTests',
+    // Do not generate the meson.build files with `xcdl-export`.
+    'skipMeson',
     'testCoverage',
     'useApiExtractor',
     'useDoxygen',

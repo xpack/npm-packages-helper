@@ -367,7 +367,10 @@ const processTemplateItem = (relativeFilePath, projectFolderPath, params) => {
     )
   }
 
-  if (!options.isMicroOsPlus || context.topConfig.isWebDeployOnly) {
+  if (
+    (!options.isMicroOsPlus && !options.isMicroOsPlusIII) ||
+    context.topConfig.isWebDeployOnly
+  ) {
     skipPages.push(
       'maintenance/config/.clang-format',
       'maintenance/config/.cmake-format.py',

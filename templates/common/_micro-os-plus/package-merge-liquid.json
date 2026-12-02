@@ -58,7 +58,7 @@
   },
 {%- if isXpack or isMicroOsPlus %}
   "xpack": {
-    "minimumXpmRequired": "0.20.8",
+    "minimumXpmRequired": "0.23.2",
     "devDependencies": {
       "@xpack-dev-tools/clang": "21.1.8-1.1"
     },
@@ -67,7 +67,7 @@
       "clang-format": "node maintenance/scripts/clang-format.mjs",
       "cmake-format": "node maintenance/scripts/cmake-format.mjs",
       "jsonc-format": "node maintenance/scripts/jsonc-format.mjs",
-      "xcdl-export": "node maintenance/scripts/xcdl-export.mjs xcdl-package.json*"
+      "xcdl-export": "node maintenance/scripts/xcdl-export.mjs{% if topConfig.skipMeson %} --skip-meson{% endif %} \"{{ topConfig.xcdlExportPattern | default: 'xcdl-package.json*' }}\""
     }
   },
 {%- endif %}
