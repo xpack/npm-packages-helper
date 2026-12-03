@@ -589,9 +589,7 @@ const writeTopTemplateConfig = (
   }
 
   for (const prop of topConfigProperties.booleanProperties) {
-    if (prop === 'useSelfHostedRunners') {
-      output[prop] = context.topConfig[prop]
-    } else if (context.topConfig[prop]) {
+    if (context.topConfig[prop]) {
       output[prop] = true
     }
   }
