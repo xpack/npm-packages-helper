@@ -379,6 +379,31 @@ export const topConfigProperties = {
   ],
 
   arrayProperties: [],
+  // Optional arrays of globs, empty when missing and written to the
+  // generated top-templates.json only when not empty.
+  optionalArrayProperties: [
+    // Globs of files to skip in all the maintenance scripts (clang-format,
+    // cmake-format, jsonc-format, xcdl-export), added to the default ones
+    // and to the script specific ones.
+    'scriptsIgnore',
+    // Globs of files to skip when running clang-format.
+    'clangFormatIgnore',
+    // Globs of files to format, replacing the default list.
+    'clangFormatPatterns',
+    // Globs of files to skip when running cmake-format, added to the
+    // default ones.
+    'cmakeFormatIgnore',
+    // Globs of files to format, replacing the default list.
+    'cmakeFormatPatterns',
+    // Globs of files to skip when running jsonc-format, added to the
+    // default ones.
+    'jsoncFormatIgnore',
+    // Globs of files to format, replacing the default list.
+    'jsoncFormatPatterns',
+    // Globs of files to skip when running xcdl-export, added to the
+    // default ones.
+    'xcdlExportIgnore',
+  ],
   arrayPropertiesMicroOsPlus: [
     'githubActionsNodeVersions',
     'githubActionsOses',
@@ -462,6 +487,10 @@ const processTopConfig = (context, options, rawTopConfig, hasConfigFile) => {
         ? value
         : topConfigArrayDefaults[prop]
   }
+  for (const prop of topConfigProperties.optionalArrayProperties) {
+    const value = rawTopConfig[prop]
+    context.topConfig[prop] = Array.isArray(value) ? value : []
+  }
   let specificArrayProperties = []
   if (options.isXpack) {
     specificArrayProperties = topConfigProperties.arrayPropertiesXpack
@@ -539,6 +568,12 @@ const writeTopTemplateConfig = (
 
   for (const prop of topConfigProperties.arrayProperties) {
     output[prop] = context.topConfig[prop]
+  }
+
+  for (const prop of topConfigProperties.optionalArrayProperties) {
+    if (context.topConfig[prop].length > 0) {
+      output[prop] = context.topConfig[prop]
+    }
   }
 
   let specificArrayProperties = []
