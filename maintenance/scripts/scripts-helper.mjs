@@ -374,8 +374,6 @@ export const topConfigProperties = {
     'preferredName',
     'programName',
     'upstreamDescriptiveName',
-    // The pattern of the xcdl files, for the `xcdl-export` action.
-    'xcdlExportPattern',
   ],
 
   arrayProperties: [],
@@ -388,21 +386,26 @@ export const topConfigProperties = {
     'scriptsIgnore',
     // Globs of files to skip when running clang-format.
     'clangFormatIgnore',
-    // Globs of files to format, replacing the default list.
-    'clangFormatPatterns',
     // Globs of files to skip when running cmake-format, added to the
     // default ones.
     'cmakeFormatIgnore',
-    // Globs of files to format, replacing the default list.
-    'cmakeFormatPatterns',
     // Globs of files to skip when running jsonc-format, added to the
     // default ones.
     'jsoncFormatIgnore',
-    // Globs of files to format, replacing the default list.
-    'jsoncFormatPatterns',
     // Globs of files to skip when running xcdl-export, added to the
     // default ones.
     'xcdlExportIgnore',
+  ],
+  // Optional arrays of globs of files to process, replacing the default
+  // list of the script. Missing means use the defaults; an explicit empty
+  // array means do not process any file (the action gets `--skip`), so it is
+  // kept and written to the generated top-templates.json.
+  optionalPatternsProperties: [
+    'clangFormatPatterns',
+    'cmakeFormatPatterns',
+    'jsoncFormatPatterns',
+    // The xcdl files, for the `xcdl-export` action.
+    'xcdlExportPatterns',
   ],
   arrayPropertiesMicroOsPlus: [
     'githubActionsNodeVersions',
@@ -491,6 +494,10 @@ const processTopConfig = (context, options, rawTopConfig, hasConfigFile) => {
     const value = rawTopConfig[prop]
     context.topConfig[prop] = Array.isArray(value) ? value : []
   }
+  for (const prop of topConfigProperties.optionalPatternsProperties) {
+    const value = rawTopConfig[prop]
+    context.topConfig[prop] = Array.isArray(value) ? value : null
+  }
   let specificArrayProperties = []
   if (options.isXpack) {
     specificArrayProperties = topConfigProperties.arrayPropertiesXpack
@@ -572,6 +579,12 @@ const writeTopTemplateConfig = (
 
   for (const prop of topConfigProperties.optionalArrayProperties) {
     if (context.topConfig[prop].length > 0) {
+      output[prop] = context.topConfig[prop]
+    }
+  }
+
+  for (const prop of topConfigProperties.optionalPatternsProperties) {
+    if (Array.isArray(context.topConfig[prop])) {
       output[prop] = context.topConfig[prop]
     }
   }
