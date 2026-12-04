@@ -255,6 +255,8 @@ const inspectEnvironment = (context, projectFolderPath) => {
     context.branchWebsite = 'website'
   } else if (context.hasBranchMaster) {
     context.branchWebsite = 'master'
+  } else if (context.hasBranchXpack) {
+    context.branchWebsite = 'xpack'
   } else {
     console.log('Branch?')
     process.exit(1)
@@ -266,6 +268,8 @@ const inspectEnvironment = (context, projectFolderPath) => {
     context.branchWebpreview = 'development'
   } else if (context.hasBranchMaster) {
     context.branchWebpreview = 'master'
+  } else if (context.hasBranchXpack) {
+    context.branchWebpreview = 'xpack'
   } else {
     console.log('Branch preview?')
     process.exit(1)
