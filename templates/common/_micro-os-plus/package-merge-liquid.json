@@ -28,7 +28,7 @@
   "dependencies": {},
   "devDependencies": {
     "del-cli": "^8.0.1",
-    "glob": "^14.0.4",
+    "glob": "^15.0.0",
     "json": "^11.0.0",
     "json5": "^2.2.3",
     "jsonc-parser": "^3.3.1",
@@ -52,7 +52,7 @@
     "format-md-check": "prettier --config maintenance/config/.prettierrc.json --ignore-path maintenance/config/.prettierignore --prose-wrap always --check \"*.md\"",
     "format-md": "prettier --config maintenance/config/.prettierrc.json --ignore-path maintenance/config/.prettierignore --prose-wrap always --write \"*.md\"",
 {%- endif %}
-    "deep-clean": "del-cli node_modules package-lock.json *.tgz",
+    "deep-clean": "del-cli node_modules xpacks package-lock.json *.tgz",
     "postversion": "git push origin --all && git push origin --tags"
   },
 {%- if isXpack or isMicroOsPlus %}
