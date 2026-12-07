@@ -515,6 +515,10 @@ Booleans (`true`/`false`):
 
 - `hasFolderWebsitePackage`
 - `hasFolderBuildAssetsPackage`
+- `hasFolderTestsPackage`
+- `hasXcdlPackage` (an `xcdl-package.jsonc` or `xcdl-package.json` in
+  the top folder; without it, the `xcdl` skill, the `xcdl-export`
+  script, its templates, and its action are not generated)
 - `hasBranchMaster`
 - `hasBranchDevelopment`
 - `hasBranchXpackDevelopment`

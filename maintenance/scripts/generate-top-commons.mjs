@@ -384,6 +384,14 @@ const processTemplateItem = (relativeFilePath, projectFolderPath, params) => {
     )
   }
 
+  if (!context.hasXcdlPackage) {
+    skipPages.push(
+      'maintenance/scripts/templates/CMakeLists-liquid.txt',
+      'maintenance/scripts/templates/meson-liquid.build',
+      'maintenance/scripts/xcdl-export.mjs',
+    )
+  }
+
   if (!context.hasFolderBuildAssetsPackage) {
     skipPages.push('build-assets/package.json')
   }
@@ -454,6 +462,10 @@ const processTemplateItem = (relativeFilePath, projectFolderPath, params) => {
       '.github/skills/website-review/',
       '.github/skills/website-api-review/',
     )
+  }
+
+  if (!context.hasXcdlPackage) {
+    skipFolderPrefixes.push('.github/skills/xcdl/')
   }
 
   if (options.isMicroOsPlus) {

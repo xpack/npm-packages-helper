@@ -1,6 +1,6 @@
 ---
 name: create-javascript-mjs
-description: 'Create a new ES module Node.js script (.mjs) from scratch in the {{ topConfig.descriptiveName | replace: "'", "''" }} project, following the conventions of the existing maintenance scripts{% if githubProjectOrganization == 'micro-os-plus' %} (jsonc-format.mjs and xcdl-export.mjs){% else %} (update-changelog.mjs){% endif %}. Use when the user asks to "add", "create", or "write" a new .mjs or Node.js script (not a conversion of an existing bash script; for that, use rewrite-bash-to-javascript).'
+description: 'Create a new ES module Node.js script (.mjs) from scratch in the {{ topConfig.descriptiveName | replace: "'", "''" }} project, following the conventions of the existing maintenance scripts{% if githubProjectOrganization == 'micro-os-plus' %} (jsonc-format.mjs{% if hasXcdlPackage %} and xcdl-export.mjs{% endif %}){% else %} (update-changelog.mjs){% endif %}. Use when the user asks to "add", "create", or "write" a new .mjs or Node.js script (not a conversion of an existing bash script; for that, use rewrite-bash-to-javascript).'
 argument-hint: 'What the script must do, and where it goes, e.g. maintenance/scripts/<name>.mjs'
 ---
 
@@ -13,8 +13,12 @@ see .github/skills/README.md.
 -->
 
 {%- if githubProjectOrganization == 'micro-os-plus' %}
+{%- if hasXcdlPackage %}
 {%- capture referenceScripts %}[jsonc-format.mjs](../../../maintenance/scripts/jsonc-format.mjs) and
 [xcdl-export.mjs](../../../maintenance/scripts/xcdl-export.mjs){% endcapture %}
+{%- else %}
+{%- capture referenceScripts %}[jsonc-format.mjs](../../../maintenance/scripts/jsonc-format.mjs){% endcapture %}
+{%- endif %}
 {%- capture permissionsScript %}`jsonc-format.mjs`{% endcapture %}
 {%- else %}
 {%- capture referenceScripts %}[update-changelog.mjs](../../../maintenance/scripts/update-changelog.mjs){% endcapture %}
@@ -105,7 +109,7 @@ Add or update the action{% if githubProjectOrganization == 'micro-os-plus' %} un
 `package.json` of the folder that owns the script, invoking it directly
 with `node`, for example
 {%- if githubProjectOrganization == 'micro-os-plus' %}
-`"xcdl-export": "node maintenance/scripts/xcdl-export.mjs"`.
+`"jsonc-format": "node maintenance/scripts/jsonc-format.mjs"`.
 {%- else %}
 `"update-changelog": "node maintenance/scripts/update-changelog.mjs"`.
 {%- endif %}

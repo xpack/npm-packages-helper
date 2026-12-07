@@ -81,9 +81,14 @@ Problems that make something fail, or would make it fail.
   report the missing ones.
 {%- endif %}
 {%- if githubProjectOrganization == 'micro-os-plus' %}
+{%- if hasXcdlPackage %}
 - **Build system integration**: the source files listed in
   `xcdl-package.jsonc`, `CMakeLists.txt`, and `meson.build` match the
   files in `src/`; the include folders exist.
+{%- else %}
+- **Build system integration**: the source files and the include
+  folders listed in the CMake files exist.
+{%- endif %}
 {%- else %}
 
 - **Entry points:** `main`, `types`, and the `exports` map in

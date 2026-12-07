@@ -93,8 +93,10 @@ explains which is which, and where each kind of rule goes.
 - `website-api-review` — a review of the API reference pages of the
   website;
 {%- endif %}
+{%- if hasXcdlPackage %}
 - `xcdl` — how `xcdl-package.jsonc` generates the CMake and meson
   files.
+{%- endif %}
 {%- else %}
 {% if topConfig.isTypescript %}
 - `code-review` — a review of the style, the TSDoc documentation, and

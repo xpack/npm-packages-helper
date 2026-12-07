@@ -74,9 +74,14 @@ absolute path of `dist/index.js`; run it with `node`.
 ## Generated Files
 
 {% if githubProjectOrganization == 'micro-os-plus' -%}
+{% if hasXcdlPackage -%}
 - The top-level `CMakeLists.txt` and `meson.build` are generated from
   `xcdl-package.jsonc` with `xpm run xcdl-export`; they are never
   edited by hand (see the `xcdl` skill).
+{%- else -%}
+- There is no `xcdl-package.jsonc`; the CMake files, if any, are
+  written by hand.
+{%- endif %}
 {%- if hasFolderTestsPackage %}
 - The `CMakeLists.txt` and `meson.build` of the test programs in
   `tests/sources/` are generated from `xcdl-test.jsonc` with

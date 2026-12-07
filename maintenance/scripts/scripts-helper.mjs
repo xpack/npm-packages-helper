@@ -227,6 +227,12 @@ const inspectEnvironment = (context, projectFolderPath) => {
   context.hasFolderTestsPackage = existsSync(
     path.join(projectFolderPath, 'tests', 'package.json')
   )
+  // The µOS++ projects that generate their top CMake and Meson files
+  // with `xcdl-export`; the others (for example the STM32CubeMX device
+  // packages, or the helpers) get no xcdl skill and no xcdl scripts.
+  context.hasXcdlPackage = ['xcdl-package.jsonc', 'xcdl-package.json'].some(
+    (name) => existsSync(path.join(projectFolderPath, name))
+  )
 
   const branches = gitBranches(projectFolderPath)
   context.hasBranchMaster = branches.includes('master')
