@@ -44,14 +44,23 @@
     "npm-pack": "npm pack --dry-run",
     "npm-link": "npm link",
     "git-log": "git log --pretty='%cd * %h %s' --date=short",
+    "clang-format": "node maintenance/scripts/clang-format.mjs{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.clangFormatIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.clangFormatPatterns and topConfig.clangFormatPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.clangFormatPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}",
+    "cmake-format": "node maintenance/scripts/cmake-format.mjs{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.cmakeFormatIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.cmakeFormatPatterns and topConfig.cmakeFormatPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.cmakeFormatPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}",
+    "jsonc-format": "node maintenance/scripts/jsonc-format.mjs{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.jsoncFormatIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.jsoncFormatPatterns and topConfig.jsoncFormatPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.jsoncFormatPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}"{% if hasXcdlPackage %},
+    "xcdl-export": "node maintenance/scripts/xcdl-export.mjs{% if topConfig.skipMeson %} --skip-meson{% endif %}{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.xcdlExportIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.xcdlExportPatterns == nil %} \"xcdl-package.json*\"{%- elsif topConfig.xcdlExportPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.xcdlExportPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}"{% endif %},
     "update-changelog": "node maintenance/scripts/update-changelog.mjs CHANGELOG.md",
 {% if topConfig.isSuite %}
     "update-submodules-check": "node maintenance/scripts/update-submodules.mjs --dry-run",
     "update-submodules": "node maintenance/scripts/update-submodules.mjs",
     "format-md-check": "prettier --config maintenance/config/.prettierrc.json --ignore-path maintenance/config/.prettierignore --prose-wrap always --check \"*.md\"",
     "format-md": "prettier --config maintenance/config/.prettierrc.json --ignore-path maintenance/config/.prettierignore --prose-wrap always --write \"*.md\"",
+    "foreach-submodule": "node maintenance/scripts/foreach-submodule.mjs",
+    "git-status-submodules": "node maintenance/scripts/foreach-submodule.mjs git status --short --branch",
+    "npm-run-install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-install -- npm run npm-install",
+    "npm-run-link-helper-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=npm-link-helper -- npm run npm-link-helper",
+    "npm-run-generate-top-commons-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=generate-top-commons -- npm run generate-top-commons",
 {%- endif %}
-    "deep-clean": "del-cli node_modules xpacks package-lock.json *.tgz",
+    "deep-clean": "del-cli node_modules package-lock.json *.tgz",
     "postversion": "git push origin --all && git push origin --tags"
   },
 {%- if isXpack or isMicroOsPlus or isMicroOsPlusIII %}
@@ -61,11 +70,8 @@
       "@xpack-dev-tools/clang": "21.1.8-1.1"
     },
     "actions": {
-      "xpm-link": "xpm link",
-      "clang-format": "node maintenance/scripts/clang-format.mjs{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.clangFormatIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.clangFormatPatterns and topConfig.clangFormatPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.clangFormatPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}",
-      "cmake-format": "node maintenance/scripts/cmake-format.mjs{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.cmakeFormatIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.cmakeFormatPatterns and topConfig.cmakeFormatPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.cmakeFormatPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}",
-      "jsonc-format": "node maintenance/scripts/jsonc-format.mjs{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.jsoncFormatIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.jsoncFormatPatterns and topConfig.jsoncFormatPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.jsoncFormatPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}"{% if hasXcdlPackage %},
-      "xcdl-export": "node maintenance/scripts/xcdl-export.mjs{% if topConfig.skipMeson %} --skip-meson{% endif %}{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.xcdlExportIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.xcdlExportPatterns == nil %} \"xcdl-package.json*\"{%- elsif topConfig.xcdlExportPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.xcdlExportPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}"{% endif %}
+      "xpm-install": "xpm install",
+      "xpm-link": "xpm link"
     }
   },
 {%- endif %}
