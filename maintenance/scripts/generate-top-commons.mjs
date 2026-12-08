@@ -562,13 +562,16 @@ if (options.doDryRun) {
 // ----------------------------------------------------------------------------
 
 if (options.doInit) {
-  let fromAbsoluteFolderPath
+  // The root is the common folder, as in the normal processing, so that
+  // the templates can include each other with paths like
+  // `_micro-os-plus/package-merge-liquid.json`.
+  let categoryFolderName
   if (options.isMicroOsPlus) {
-    fromAbsoluteFolderPath = path.join(templatesFolderPath, 'common', '_micro-os-plus')
-  }  else if (options.isMicroOsPlusIII) {
-    fromAbsoluteFolderPath = path.join(templatesFolderPath, 'common', '_micro-os-plus-iii')
+    categoryFolderName = '_micro-os-plus'
+  } else if (options.isMicroOsPlusIII) {
+    categoryFolderName = '_micro-os-plus-iii'
   } else if (options.isXpack) {
-    fromAbsoluteFolderPath = path.join(templatesFolderPath, 'common', '_xpack')
+    categoryFolderName = '_xpack'
   } else {
     console.log('--init not implemented yet')
     process.exit(1)
@@ -577,8 +580,8 @@ if (options.doInit) {
   // Destructive, it does not merge.
   substitute({
     context,
-    fromAbsoluteFolderPath,
-    fromRelativeFilePath: 'package-merge-liquid.json',
+    fromAbsoluteFolderPath: path.join(templatesFolderPath, 'common'),
+    fromRelativeFilePath: `${categoryFolderName}/package-merge-liquid.json`,
     toAbsoluteFilePath: path.join(projectFolderPath, 'package.json'),
     substitutionPrefix: '',
     doDryRun: options.doDryRun,
