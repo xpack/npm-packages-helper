@@ -45,7 +45,7 @@
     "xpack-dev-tools-git-push": "bash maintenance/scripts/projects-git-push.sh --xpack-dev-tools",
     "npm-install": "npm install",
     "npm-outdated": "npm outdated",
-    "npm-pack": "npm pack",
+    "npm-pack": "npm pack --dry-run",
     "npm-link": "npm link",
     "git-log": "git log --pretty='%cd * %h %s' --date=short",
     "deep-clean": "del-cli node_modules package-lock.json *.tgz",

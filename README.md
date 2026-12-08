@@ -217,7 +217,7 @@ Add the following:
     "npm-install": "npm install",
     "npm-link-helper": "npm link @xpack/npm-packages-helper",
     "npm-outdated": "npm outdated",
-    "npm-pack": "npm pack",
+    "npm-pack": "npm pack --dry-run",
     "npm-link": "npm link",
     "deep-clean": "del-cli node_modules package-lock.json",
     "postversion": "git push origin --all && git push origin --tags"
