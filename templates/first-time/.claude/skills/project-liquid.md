@@ -10,9 +10,9 @@ the same heading, only what differs from the default: the text of a
 heading extends the default, or overrides it where the two disagree (a
 heading that says "None", or "Not applicable", removes the default). A
 heading that is absent keeps the default. The headings are: Tests,
-Probes, Generated Files, Files Not to Commit, Review
-Documents, Breaking Changes, Documentation Updates, and Paths
-(see `.github/skills/README.md`).
+Probes, Generated Files, Files Not to Commit, Review Documents,
+Breaking Changes, Documentation Updates, and Paths (see
+`.github/skills/README.md`).
 
 A skill folder may also have its own `project.md`, for the rules of that
 skill only; it takes precedence over this file.

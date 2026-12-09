@@ -24,12 +24,18 @@ file first, then `project.md`.
 - After minor changes, run only the tests built with the system
   compiler: `xpm run test -C tests`.
 - For a change that affects the embedded targets, also run the
-  platform-specific actions of `tests/package.json` (for example
-  `xpm run test-qemu-cortex-m33-cmake-gcc -C tests`); on physical
-  boards, only after the user confirms that the board is powered up
-  (for example `xpm run test-raspberry-pi-pico-2-arm-cmake-gcc -C tests`).
+  platform-specific actions of `tests/package.json` (the
+  `test-qemu-cortex-*` actions), or, for a single configuration,
+  `xpm run setup`, `xpm run build`, and `xpm run test`, each with
+  `--config <name> -C tests`.
+- The tests on QEMU are run directly; the tests on a physical board
+  are run only after the user confirms that the board is connected and
+  powered up.
 - When the dependencies are linked to writable projects, run
   `xpm run link-dependencies --config <name> -C tests` first.
+{%- comment %}
+Keep in step with "Testing" in CLAUDE-liquid.md.
+{%- endcomment %}
 {%- else %}
 
 - After each change, run `npm run compile` and `npm test`.
@@ -41,7 +47,19 @@ file first, then `project.md`.
 
 ## Probes
 
-{%- if githubProjectOrganization == 'micro-os-plus' %}
+{%- if githubProjectOrganization == 'micro-os-plus' and isMicroOsPlusIII %}
+
+The sources cannot be compiled alone: they need a port, the application
+configuration (`<cmsis-plus/os-app-config.h>`), and the platform files.
+Build the probe programs in the scratchpad folder, with the compiler
+and the flags of a test of an existing test build folder (from its
+`compile_commands.json` or its build rules), and link them with the
+objects of that build, except those of the test itself. The build
+folders are those of the tests of the RTOS, which link the port under
+review; the command that builds and runs a probe in this way is given
+under "Probes" in `project.md`.
+
+{%- elsif githubProjectOrganization == 'micro-os-plus' %}
 
 Build the probe programs in the scratchpad folder, against the sources
 of the project, with no other dependency:
@@ -49,6 +67,8 @@ of the project, with no other dependency:
 ```sh
 P=<scratch>/probe
 W="-Wall -Wextra -Wpedantic"
+mkdir -p "$P"
+# Write the probe program to "$P/p1.cpp" first.
 for f in src/*.cpp
 do
   c++ -std=c++20 $W -Iinclude -c "$f" -o "$P/$(basename "$f" .cpp).o"
@@ -76,16 +96,18 @@ absolute path of `dist/index.js`; run it with `node`.
 {% if githubProjectOrganization == 'micro-os-plus' -%}
 {% if hasXcdlPackage -%}
 - The top-level `CMakeLists.txt` and `meson.build` are generated from
-  `xcdl-package.jsonc` with `xpm run xcdl-export`; they are never
+  `xcdl-package.jsonc` with `npm run xcdl-export`; they are never
   edited by hand (see the `xcdl` skill).
 {%- else -%}
 - There is no `xcdl-package.jsonc`; the CMake files, if any, are
   written by hand.
 {%- endif %}
-{%- if hasFolderTestsPackage %}
+{%- if hasXcdlTests %}
 - The `CMakeLists.txt` and `meson.build` of the test programs in
   `tests/sources/` are generated from `xcdl-test.jsonc` with
-  `xpm run xcdl-export`.
+  `xpm run xcdl-export -C tests`.
+{%- endif %}
+{%- if hasFolderTestsPackage and isMicroOsPlusIII == false %}
 - The platform files in `tests/platforms/` (their `CMakeLists.txt`,
   `meson.build`, and project definitions) and the generated scripts in
   `tests/scripts/` come from the `build-helper` templates, and are
@@ -103,9 +125,10 @@ absolute path of `dist/index.js`; run it with `node`.
   `docusaurus-template-liquid` templates (see the `website-review`
   skill).
 {%- endif %}
-{% endif -%}
+{%- else -%}
 - The files with a `DO NOT EDIT!` header are generated from templates
   (named in the header) and are fixed in their templates.
+{%- endif %}
 {%- if topConfig.isTypescript %}
 - The common files (the GitHub workflows, the `_common` folders and
   other shared files under `website/`, part of the root files, and the
@@ -128,18 +151,21 @@ absolute path of `dist/index.js`; run it with `node`.
 
 ## Breaking Changes
 
-- The public API{% if githubProjectOrganization == 'micro-os-plus' %} (the
-  public headers in `include/`){% else %} (the names exported by the
-  package){% endif %}, the behaviour that the documentation describes,
-  and the minimum supported toolchains.
+- The public API
+{%- if githubProjectOrganization == 'micro-os-plus' %} (the public headers in
+  `include/`)
+{%- else %} (the names exported by the
+  package)
+{%- endif %}, the behaviour that the documentation describes, and the
+  minimum supported toolchains.
 
 ## Documentation Updates
 
 {%- if hasFolderWebsitePackage %}
 
 - The hand-written pages of the website are in `website/docs/`; the
-  files with a `DO NOT EDIT!` header and are not to be editted directly,
-  but via their templates
+  files with a `DO NOT EDIT!` header are not edited directly, but
+  through their templates.
 - The API reference pages under
   `website/docs/api/` are generated, and are not to be edited.
 {%- else %}

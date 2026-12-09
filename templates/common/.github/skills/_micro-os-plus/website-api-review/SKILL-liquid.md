@@ -12,6 +12,11 @@ in .github/skills/website-api-review/project.md (this skill only);
 see .github/skills/README.md.
 -->
 
+{%- if isMicroOsPlusIII %}
+{%- assign internalNamespace = 'internal' %}
+{%- else %}
+{%- assign internalNamespace = 'detail' %}
+{%- endif %}
 {%- if hasBranchWebpreview %}
 {%- assign publishedBranch = branchWebpreview %}
 {%- assign publishedUrl = packageHomepagePreview %}
@@ -45,19 +50,23 @@ Related skills, with different scopes:
 This review looks at the API through the reference pages: what a
 reader learns, in which order, and whether it is true. API design
 problems belong to `design-review`; report them here only when they
-affect the reference (for example `detail` types in public signatures
+affect the reference (for example `{{ internalNamespace }}` types in public signatures
 that the pages cannot explain), and cross-reference the latest design
 review report (see "Report Files" in `.github/skills/review-common.md`,
-and "Review Documents" in `.github/skills/project.md` for older names).
+and "Review Documents" in the project facts for older names).
 
-Read `.github/skills/website-api-review/common.md` (the published version,
-reading the pages, the local build, numbering, and the procedure), and
-`.github/skills/review-common.md` (the rules shared by the review
-skills) and `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
-folder, if it exists (for the decisions of the maintainer, the reading
-order of the pages, the sources of truth, and the past findings of this
-project); their rules extend these, and take precedence where they
-differ.
+Read first `.github/skills/website-api-review/common.md` (the published
+version, reading the pages, the local build, numbering, and the
+procedure), and `.github/skills/review-common.md` (the rules shared by
+the review skills), and then the project facts:
+`.github/skills/project-defaults.md` (the defaults),
+`.github/skills/project.md` (the differences of the project), and
+`project.md` in this folder, if it exists (for the decisions of the
+maintainer, the reading order of the pages, the sources of truth, and
+the past findings of this project). A heading that is absent from
+`project.md` keeps the default; where the project facts disagree, the
+later file in this list takes precedence, and the project facts take
+precedence over the other files and over this one.
 
 ## Scope
 
@@ -87,14 +96,18 @@ the user asks for it.
 
 For each published page, find its sources in the following locations:
 
-- the Doxygen comments in `include/` (with `inlines/`) and `src/`;
+- the Doxygen comments in `include/`{% unless isMicroOsPlusIII %} (with `inlines/`){% endunless %} and `src/`;
 - the hand-written Doxygen sources in `website/doxygen/`: `topics.h`
   (the topic tree and its order), `pages/mainpage.dox` (the API home
   page), and the `*.dox` files of its sub-folders (for example
   `files/`, `folders/`, `macros/`, and `topics/`);
 - `website/doxygen/top-common.h`, generated from
   `docusaurus-template-liquid` (the "µOS++ Topics" group, the `include`
+{%- if isMicroOsPlusIII %}
+  folders, and the `os` namespace);
+{%- else %}
   folders, and the `micro_os_plus` namespace);
+{%- endif %}
 - the configuration: `website/doxygen/config.doxyfile`,
   `common-config.doxyfile`, and `original-config.doxyfile`;
 - the API navigation: `website/sidebar-category-doxygen.json` and
@@ -201,11 +214,10 @@ tool caches that the commands below create (for example
    `doxygen-review` skill, following its "Step 1 — Automatic Checks"
    for the exact commands (the overlay `check.doxyfile`, with
    `EXTRACT_ALL = NO` and the `WARN_*` options, run from
-   `website/doxygen`; then
-   `node .github/skills/doxygen-review/scripts/check-doxygen-merged.mjs <scratch>/out/xml`
-   and
-   `node .github/skills/doxygen-review/scripts/check-doxygen-style.mjs`),
-   and record the counts in the report. Also note the configuration
+   `website/doxygen`; then `check-doxygen-merged.mjs <scratch>/out/xml`
+   and `check-doxygen-style.mjs`, both in
+   `.github/skills/doxygen-review/scripts/`, run with `node`), and
+   record the counts in the report. Also note the configuration
    warnings Doxygen prints (obsolete tags, options that need other
    options).
 
@@ -265,7 +277,12 @@ sources).
 ## Step 3 — Verify Against the Code
 
 Read each topic source and each header comment together with the code
+{%- if isMicroOsPlusIII %}
+it describes (`include/`, with the inline definitions at the end of the
+headers, and `src/`), in full. The text
+{%- else %}
 it describes (`include/`, `inlines/`, and `src/`), in full. The text
+{%- endif %}
 is right only if the code says so; do not check one page against
 another.
 
@@ -274,8 +291,14 @@ another.
 The general ones, completed by `project.md` in this folder:
 
 - signatures, constraints, and return types: the headers;
+{%- if isMicroOsPlusIII %}
+- behaviour: the `src/` files and the inline definitions at the end of
+  the headers, following the call chain;
+- command line options, if any: every parser (`grep -rn '"--' src`),
+{%- else %}
 - behaviour: `src/*.cpp` and `inlines/*.h`, following the call chain;
 - command line options, if any: every parser (`grep -n '"--' src/*.cpp`),
+{%- endif %}
   the error paths (`exit()`), and what happens to unknown arguments;
 - sample outputs: the reference outputs of the tests, and the programs
   they come from (check the names, the file names, the line numbers,
@@ -283,9 +306,15 @@ The general ones, completed by `project.md` in this folder:
 - example paths: the repository tree;
 - versions and deprecations: `git tag`, `git log -S'<text>'` to find
   when a deprecation was introduced, and `package.json`;
+{%- if isMicroOsPlusIII %}
+- configuration macros: the public headers (with their defaults),
+  `xcdl-package.jsonc` (informative only, see the `xcdl` skill), and
+  the `<cmsis-plus/os-app-config.h>` files of the tests, if any.
+{%- else %}
 - configuration macros: the public headers, `xcdl-package.jsonc`
   (informative only, see the `xcdl` skill), and the `*-defines.h`
   files of the test platforms, if any.
+{%- endif %}
 
 ### Probes
 
@@ -368,8 +397,13 @@ The completeness list of Step 3; one item per missing subject.
 - depth of the topic tree and collapsed categories; the root of the
   tree ("µOS++ Topics") is shared with the other µOS++ sites, so do not
   propose to change it;
+{%- if isMicroOsPlusIII %}
+- internal entities (`internal`, `src/`, and the anonymous namespaces)
+  mixed with the public ones in the indices; do not propose
+{%- else %}
 - internal entities (`detail`, `inlines/`, `src/`, and the anonymous
   namespaces) mixed with the public ones in the indices; do not propose
+{%- endif %}
   a Doxygen option to separate them (see "The Doxygen Configuration"),
   only a change of the converter, or of the entry points of the topics
   and of the home page;
@@ -386,7 +420,7 @@ The completeness list of Step 3; one item per missing subject.
 
 ### 4. API design, as seen in the reference
 
-Only what the reference exposes and cannot explain well: `detail`
+Only what the reference exposes and cannot explain well: `{{ internalNamespace }}`
 types in public signatures, public classes without an extension point,
 member functions named after classes, duplicated helpers, internal
 helpers in public namespaces, long-deprecated entities. Read the latest
@@ -411,11 +445,11 @@ this folder):
 
 ### 6. Language and style
 
-The rules are those of `.github/copilot-instructions.md` (Language and
-Tone, and the Doxygen Documentation rules in the `doxygen-review` skill):
-British English, formal tone, no contractions, the Oxford comma, "folder"
-rather than "directory", lines shorter than 80 characters (also in the
-`.dox` sources), `@details` not repeating the `@brief`. In addition:
+The rules are those of "Language and Tone" in `CLAUDE.md`, and the
+documentation rules of the `doxygen-review` skill: British English,
+formal tone, no contractions, the Oxford comma, "folder" rather than
+"directory", lines shorter than 80 characters (also in the `.dox`
+sources), `@details` not repeating the `@brief`. In addition:
 
 - count the boilerplate sentences repeated in every comment (for
   example "ensuring clear separation from user code and minimising the
@@ -469,8 +503,8 @@ shorter than 80 characters (tables excepted):
 ```markdown
 # Website API reference review
 
-Date: <date>, on branch `<branch>`, commit `<hash>`; published version
-`{{ publishedBranch }}` commit `<hash>`.
+Date: <YYYY-MM-DD HH:MM>, on branch `<branch>`, commit `<hash>`;
+published version `{{ publishedBranch }}` commit `<hash>`.
 
 Scope: <pages and sources reviewed; the rest of the website is in
 the latest WEBSITE-REVIEW-<n>.md, the API design in the latest design
@@ -481,8 +515,7 @@ their local sources because they differ from the published version,
 whether the site was built, the results of the automatic checks, the
 compiler used for the probes, the reference outputs compared>.
 
-Summary: <n> problems (<open> open, <fixed> fixed, <withdrawn>
-withdrawn). <The most serious problems, by number, and the suggested
+Summary: <n> problems. <The most serious problems, by number, and the suggested
 order of work: regenerate, defects, missing information, topic tree
 and presentation, language; the API design decisions last.>
 

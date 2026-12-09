@@ -34,55 +34,75 @@ the xPack Binary Development Tools.
   identify the most appropriate one, rather than assuming a single
   correct answer.
 - This applies to every response.
+- Avoid running `find /` commands that search the entire filesystem, as
+  this always times out.
 
 ## Language and Tone
 
 - Use British English spelling and grammar (e.g., "behaviour", "colour",
-  "organise", "analyse", "favour", "initialise", etc.)
-- Maintain a professional and formal tone in all generated content
-- Avoid colloquialisms, slang, or informal expressions
-- Avoid humour, jokes, or casual remarks
+  "organise", "analyse", "favour", "initialise", etc.).
+- Maintain a professional and formal tone in all generated content.
+- Avoid colloquialisms, slang, or informal expressions.
+- Avoid humour, jokes, or casual remarks.
 - Use clear, precise, and professional language appropriate for technical
-  documentation
-- Avoid contractions (e.g., use "do not" instead of "don't")
-- Use the Oxford comma in lists for clarity
-- Maintain consistency in terminology throughout the codebase
-- Prefer "folder" to "directory"
+  documentation.
+- Avoid contractions (e.g., use "do not" instead of "don't").
+- Use the Oxford comma in lists for clarity.
+- Maintain consistency in terminology throughout the codebase.
+- Prefer "folder" to "directory".
 
 {%- if githubProjectOrganization == 'xpack' %}
 
 ## TypeScript Code Style
 
-- Follow the existing ESlint TypeScript conventions (the rules defined by the `typescript-eslint` and `prettier` projects)
-- Use consistent formatting and naming conventions based on prettier and ESLint configurations
-- For TypeScript/JavaScript, the naming convention is camelCase 
+- Follow the existing ESLint TypeScript conventions (the rules defined
+  by the `typescript-eslint` and Prettier projects).
+- Use consistent formatting and naming conventions, based on the
+  Prettier and ESLint configurations.
+- For TypeScript and JavaScript, the naming convention is camelCase.
 
 ## Documentation
 
-- Add comprehensive TSDoc comments accepted by API Extractor
-- Document all classes, methods, properties, parameters, and return types
-- Document private and protected members as well
-- Keep the line length below 80 characters
-- If the code already includes documentation, review and possibly improve it
-- Preserve the `// eslint-disable-next-line` comments when present
-- Use `@remarks` for additional detailed notes or explanations within TSDoc comments; this should be placed after the summary and before any tags
-- Use `@param` and `@returns` tags appropriately in TSDoc comments; place `@param` tags immediately after the summary and before `@returns`
-- Use `@throws {@link ExceptionName}` for exceptions and place the descriptions on the next line; place these tags after `@returns`
-- Precede `@throws` tags with an empty line, and place the description on the next line
-- Do not documnent exceptions thrown by assertions
-- Do not add `@public` or `@internal` tags 
-- When generating lists in TSDoc `@remarks` comments, use html `<ol>` and `<li>` tags for ordered lists, and `<ul>` and `<li>` tags for unordered lists. 
-- inside html lists, do not use markdown syntax for bold or italics, use `<b>`, `<i>` html tags instead
-- inside html lists, do not use markdown syntax for code, use `<code>` html tags  instead 
-- inside html lists, do not use `{@link name}` syntax for links, use `<code>` html tags  instead
-- outside of html lists, use markdown syntax for code (`code`) and links (`{@link name}`)
-- In the `@remarks` section, first explain why the method or property is useful, then explain how to use it, and finally provide any additional notes or details.
+- Add comprehensive TSDoc comments accepted by API Extractor.
+- Document all classes, methods, properties, parameters, and return
+  types.
+- Document private and protected members as well.
+- Keep the line length below 80 characters.
+- If the code already includes documentation, review and possibly
+  improve it.
+- Preserve the `// eslint-disable-next-line` comments when present.
+- Use `@remarks` for additional detailed notes or explanations within
+  TSDoc comments; place it after the summary and before any tags.
+- Use `@param` and `@returns` tags appropriately in TSDoc comments;
+  place the `@param` tags immediately after the summary and before
+  `@returns`.
+- Use `@throws {@link ExceptionName}` for exceptions, and place these
+  tags after `@returns`.
+- Precede the `@throws` tags with an empty line, and place the
+  description on the next line.
+- Do not document the exceptions thrown by assertions.
+- Do not add `@public` or `@internal` tags.
+- When writing lists in TSDoc `@remarks` comments, use the HTML `<ol>`
+  and `<li>` tags for ordered lists, and the `<ul>` and `<li>` tags for
+  unordered lists.
+- Inside HTML lists, do not use the Markdown syntax for bold or
+  italics; use the `<b>` and `<i>` HTML tags instead.
+- Inside HTML lists, do not use the Markdown syntax for code; use the
+  `<code>` HTML tags instead.
+- Inside HTML lists, do not use the `{@link name}` syntax for links;
+  use the `<code>` HTML tags instead.
+- Outside HTML lists, use the Markdown syntax for code (`code`) and
+  links (`{@link name}`).
+- In the `@remarks` section, first explain why the method or property
+  is useful, then explain how to use it, and finally provide any
+  additional notes or details.
 
 ## Folder Structure
 
-- `/src`: Contains the TypeScript source code
-- `/tests`: Contains the test suites and test cases
-- `/templates`: Contains any template files used for code generation or project scaffolding
+- `/src`: contains the TypeScript source code.
+- `/tests`: contains the test suites and test cases.
+- `/templates`: contains any template files used for code generation
+  or project scaffolding.
 
 {%- elsif githubProjectOrganization == 'xpack-dev-tools' %}
 
@@ -91,89 +111,113 @@ the xPack Binary Development Tools.
 ## Folder Structure
 
 {% if isXpackBinary -%}
-- `/build-assets`: Contains the build scripts, patches, etc
+- `/build-assets`: contains the build scripts, the patches, and the
+  other build resources.
 {%- endif %}
-- `/website`: Contains the project Docusaurus website
+- `/website`: contains the Docusaurus website of the project.
 {%- endunless %}
 
 {%- elsif githubProjectOrganization == 'micro-os-plus' %}
 
 ## Code Style
 
-- Follow the existing C++ code style defined in the .clang-format file.
-- Use consistent formatting and naming conventions based on prettier and
-  clang-format configurations.
-- For C/C++, the naming convention is snake_case.
-- For C++, write multiple level namespaces on the same line.
+- Follow the existing C++ code style, with the formatting defined in
+  `maintenance/config/.clang-format`.
+- Use consistent naming conventions; for C and C++, the naming
+  convention is snake_case.
+- For C++, write nested namespaces on the same line (for example
+  `namespace {% if isMicroOsPlusIII %}os::rtos{% else %}micro_os_plus::micro_test_plus{% endif %}`).
 
-## Includes order
+## Includes Order
 
 - Project-specific headers.
-- µOS++ headers
+- µOS++ headers.
 - Third-party library headers.
 - Standard library headers.
 - Use alphabetical order within each group.
 - Separate each group with a blank line.
-- Brace the whole group of includes by separator lines
+- Enclose the whole group of includes between separator lines.
 
-## Compiler pragmas
+## Compiler Pragmas
 
-When needed to silence warnings, use separate groups of pragmas for each compiler.
+When needed to silence warnings, use separate groups of pragmas for
+each compiler.
 
 Always use `__GNUC__` guards, and, if necessary, `__clang__` guards to apply
-compiler-specific pragmas.
+compiler-specific pragmas. Clang also defines `__GNUC__`, and warns about
+the warning options it does not know, so the pragmas of the options known
+only to Clang go in a `defined(__clang__)` branch, and those known only to
+GCC in an `#elif defined(__GNUC__)` branch that follows it, not in a plain
+`#else`, which would also apply to any other compiler. Comment each
+condition with the compilers that it matches, as in the example.
 
 ```c++
-#if defined(__GNUC__)
+#if defined(__GNUC__) // Both GCC and Clang, since Clang defines it too.
 #pragma GCC diagnostic ignored "-Waggregate-return"
-#if defined(__clang__)
+#endif // defined(__GNUC__)
+
+#if defined(__clang__) // Clang only.
 #pragma clang diagnostic ignored "-Wc++98-compat"
 #pragma clang diagnostic ignored "-Wc++98-compat-pedantic"
-#endif // defined(__clang__)
+#elif defined(__GNUC__) // GCC only, since Clang is handled above.
 #pragma GCC diagnostic ignored "-Wredundant-tags"
-#endif // defined(__GNUC__)
+#endif // defined(__clang__)
 ```
 
-Brace the whole group of pragmas by separator lines.
+Enclose the whole group of pragmas between separator lines.
 
 ## Documentation
 
-- Add comprehensive documentation comments accepted by Doxygen
-- Document all classes, methods, properties, parameters, and return types.
+- Add comprehensive documentation comments accepted by Doxygen.
+- Document all classes, member functions, data members, parameters, and
+  return types.
 - The declarations should be in the headers, the definitions in the `src`
-  folder, and the inline definitions in the `inlines` folder.
+{%- if isMicroOsPlusIII %}
+  folder, and the inline definitions at the end of the header that
+  declares them (or in a `*-inlines.h` header, when several headers share
+  them).
+{%- else %}
+  folder, and the inline definitions in the `inlines/` folders under
+  `include/` (for example
+  `include/micro-os-plus/<name>/inlines/<file>-inlines.h`).
+{%- endif %}
 - Add @details sections to all declarations and definitions.
 - The @brief and @details sections are displayed sequentially, so ensure the
   @details section expands on the @brief without repeating it. The @brief
   should be a concise summary of the member's purpose, whilst the @details
   should provide a more in-depth explanation, including any relevant
   information about the implementation, usage, or edge cases.
-- Document private and protected members as well
-- Keep the line length below 80 characters
-- If the code already includes documentation, review and possibly improve it.
+- Document private and protected members as well.
+- Keep the line length below 80 characters.
+- If the code already includes documentation, review and possibly
+  improve it.
 
 ## Folder Structure
 
-- `/src`: Contains the C++ source code
-- `/include`: Contains the C++ header files
-- `/tests`: Contains the test suites and test cases
-{%- if topConfig.hasWebsite %}
-- `/website`: Contains the project documentation and guides
-{%- endif %}
-- `/maintenance`: Contains the project maintenance resources, which are
+{% if hasFolderSrc -%}
+- `/src`: contains the C++ source code.
+{% endif -%}
+{% if hasFolderInclude -%}
+- `/include`: contains the C++ header files.
+{% endif -%}
+{% if hasFolderTestsPackage -%}
+- `/tests`: contains the test suites and test cases.
+{% endif -%}
+{% if hasFolderWebsitePackage -%}
+- `/website`: contains the project documentation and guides.
+{% endif -%}
+- `/maintenance`: contains the project maintenance resources, which are
   not published with the package: `/maintenance/config` (the formatter
   configuration files), `/maintenance/scripts` (the maintenance scripts
-  and their templates), and `/maintenance/docs` (the developer notes)
+  and their templates), and `/maintenance/docs` (the developer notes).
 {%- if hasXcdlPackage %}
 
-When adding new source files, place them in the appropriate `src` or `include`
-folder, and add them to `xcdl-package.jsonc`, from which the top CMake and Meson
-configurations are generated with `xpm run xcdl-export` (see the xcdl section
-below); do not edit the generated files.
+When adding new source files, place them in the appropriate `src` or
+`include` folder, and add them to `xcdl-package.jsonc`, from which the
+top CMake and Meson configurations are generated with
+`npm run xcdl-export` (see the xcdl section below); do not edit the
+generated files.
 {%- endif %}
-
-Avoid running `find /` commands that search the entire filesystem, as this
-always times out.
 
 ## Tool Binaries
 
@@ -183,31 +227,38 @@ or in the `<project>/xpacks/.bin` folder of the project root; the
 JavaScript tools are in the `node_modules/.bin` folders.
 
 ## Testing
+{%- if hasFolderTestsPackage %}
 
-After making major changes, run in a terminal:
+After major changes, run a minimal selection of tests:
 
-- `xpm run test-selected -C tests` -- to execute a minimal selection of tests
+- `xpm run test-selected -C tests`
 
-After minor changes, take a shortcut and run only:
+After minor changes, run only the tests built with the system compiler:
 
-- `xpm run test -C tests` -- to execute the test with the system compiler.
+- `xpm run test -C tests`
 
-When using linked writable projects, it is necessary to run the linking step to ensure all dependencies are correctly resolved.
+When the dependencies are linked to writable projects, run the linking
+step first, so that all the dependencies are resolved:
 
-- `xpm run link-dependencies --config <name>`
+- `xpm run link-dependencies --config <name> -C tests`
 
-When using non-native platforms, run one by one specific actions for the given configuration.
+For a single configuration of a cross-compiled platform, run its
+actions one at a time:
 
-- `xpm run setup --config <name>`
-- `xpm run build --config <name>`
+- `xpm run setup --config <name> -C tests`
+- `xpm run build --config <name> -C tests`
+- `xpm run test --config <name> -C tests`
 
-For non-qemu platforms, running the tests can be done only after confirming that the board is
-powered up, with the command:
-
-- `xpm run test --config <name>`
-
-QEMU tests can be done directly, without confirmation that the board is
+The tests on QEMU are run directly; the tests on a physical board are
+run only after the user confirms that the board is connected and
 powered up.
+{%- else %}
+
+The project has no tests.
+{%- endif %}
+{%- comment %}
+Keep in step with "Tests" in .github/skills/project-defaults-liquid.md.
+{%- endcomment %}
 
 {%- endif %}
 
@@ -229,10 +280,7 @@ instructions of the corresponding skill:
 {%- if hasFolderWebsitePackage %}
 - a website review: `.github/skills/website-review/SKILL.md`;
 {%- endif %}
-{%- if githubProjectOrganization == 'micro-os-plus' and topConfig.useDoxygen %}
-- a review of the API reference pages:
-  `.github/skills/website-api-review/SKILL.md`;
-{%- elsif githubProjectOrganization != 'micro-os-plus' and hasFolderWebsitePackage and topConfig.isTypescript %}
+{%- if hasWebsiteApiReview %}
 - a review of the API reference pages:
   `.github/skills/website-api-review/SKILL.md`;
 {%- endif %}
@@ -240,11 +288,13 @@ instructions of the corresponding skill:
 
 The review skills share the rules in `.github/skills/review-common.md`,
 and all the skills read the facts of this project in
-`.github/skills/project.md`. Most skills are generated from the
-`npm-packages-helper` templates (`npm run generate-top-commons`), so
-the project-specific rules go in `.github/skills/project.md`, or in a
-`project.md` file in the folder of the skill, never in a generated
-`SKILL.md` (see `.github/skills/README.md`).
+`.github/skills/project-defaults.md` (the defaults) and in
+`.github/skills/project.md` (the differences of the project). Most
+skills are generated from the `npm-packages-helper` templates
+(`npm run generate-top-commons`), so the project-specific rules go in
+`.github/skills/project.md`, or in a `project.md` file in the folder of
+the skill, never in a generated `SKILL.md` (see
+`.github/skills/README.md`).
 
 ## Git Commits
 
@@ -258,9 +308,9 @@ the project-specific rules go in `.github/skills/project.md`, or in a
 
 - When asked to open an issue, follow the separate instructions in
   `.github/skills/create-github-issue/SKILL.md`.
-- After committing a fix for a GitHub issue, add the closing comment to
-  that issue, as described in `.github/skills/github-commit/SKILL.md`
-  ("Issue Comment").
+- After a commit with a `Fixes #N` trailer is pushed, add the closing
+  comment to that GitHub issue, as described in
+  `.github/skills/github-commit/SKILL.md` ("Issue Comment").
 {%- endif %}
 
 {%- if githubProjectOrganization == 'micro-os-plus' and hasXcdlPackage %}

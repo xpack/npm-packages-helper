@@ -1,6 +1,6 @@
 ---
 name: design-review
-description: 'Review the design of the C++ API and implementation of the {{ topConfig.descriptiveName | replace: "'", "''" }} project from its source code alone (headers, inlines, and src/, ignoring the Doxygen comments): defects, usability for a new user (programs written from the manual and the public headers alone, and the compiler diagnostics of common mistakes), structure and layering, naming and consistency, simplicity, modern C++ usage, and suitability for embedded targets. Confirm suspected defects with probe programs. Each review is fresh (the earlier reports are not read); report the problems found in a new numbered report, each with a permanent number, and suggest improvements in the source files. Use when the user asks for a "design review", an "API review", an "API and code review", to "review the API", to "analyse the API design", or to review the design or implementation of the library (as a whole, or of a header or folder).'
+description: 'Review the design of the C++ API and implementation of the {{ topConfig.descriptiveName | replace: "'", "''" }} project from its source code alone ({% if isMicroOsPlusIII %}headers and src/{% else %}headers, inlines, and src/{% endif %}, ignoring the Doxygen comments): defects, usability for a new user (programs written from the manual and the public headers alone, and the compiler diagnostics of common mistakes), structure and layering, naming and consistency, simplicity, modern C++ usage, and suitability for embedded targets. Confirm suspected defects with probe programs. Each review is fresh (the earlier reports are not read); report the problems found in a new numbered report, each with a permanent number, and suggest improvements in the source files. Use when the user asks for a "design review", an "API review", an "API and code review", to "review the API", to "analyse the API design", or to review the design or implementation of the library (as a whole, or of a header or folder).'
 argument-hint: 'Optional: header, file, or folder to review; defaults to include/ and src/'
 ---
 
@@ -11,6 +11,11 @@ put the project rules in .github/skills/project.md (all the skills) or
 in .github/skills/design-review/project.md (this skill only);
 see .github/skills/README.md.
 -->
+{%- if isMicroOsPlusIII %}
+{%- assign internalNamespace = 'internal' %}
+{%- else %}
+{%- assign internalNamespace = 'detail' %}
+{%- endif %}
 
 # Design Review — {{ topConfig.descriptiveName }}
 
@@ -34,27 +39,34 @@ Related skills, with different scopes:
   change (a diff or a pull request);
 - `doxygen-review`: the Doxygen comments;
 - `consistency-check`: the consistency between the code, the website,
-  and the other project files;
+  and the other project files
+{%- if hasFolderWebsitePackage or hasWebsiteApiReview %};{% else %}.{% endif %}
 {%- if hasFolderWebsitePackage %}
-- `website-review`: the website, excluding the API reference pages;
+- `website-review`: the website, excluding the API reference pages
+{%- if hasWebsiteApiReview %};{% else %}.{% endif %}
 {%- endif %}
-{%- if topConfig.useDoxygen %}
+{%- if hasWebsiteApiReview %}
 - `website-api-review`: the API reference pages of the website.
 {%- endif %}
 
-Read `.github/skills/review-common.md` (the rules shared by the review
-skills) and `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
-folder, if it exists; their rules extend these, and take precedence
-where they differ. In particular, `project.md` in this folder lists the
-**restrictions**: the deliberate decisions of the design that must not
-be reported as problems, and the proposals that must not be made.
+Read first `.github/skills/review-common.md` (the rules shared by the
+review skills), and then the project facts:
+`.github/skills/project-defaults.md` (the defaults),
+`.github/skills/project.md` (the differences of the project), and
+`project.md` in this folder, if it exists. A heading that is absent from
+`project.md` keeps the default; where the project facts disagree, the
+later file in this list takes precedence, and the project facts take
+precedence over the other files and over this one. In particular,
+`project.md` in this folder lists the **restrictions**: the deliberate
+decisions of the design that must not be reported as problems, and the
+proposals that must not be made.
 
 ## A Fresh Review Each Time
 
 **Each review is independent of the previous ones.** Do not read the
 earlier design reviews (`maintenance/docs/DESIGN-REVIEW-*.md`, and the
 older names listed under "Review Documents" in
-`.github/skills/project.md`), the other review, comparison, and
+the project facts), the other review, comparison, and
 compatibility reports in `maintenance/docs/`, or the commit messages and
 GitHub issues that refer to their items. Judge the code as it is now,
 as if for the first time: the earlier conclusions must not decide what
@@ -73,10 +85,22 @@ their results may not be read.
 If the user specifies a header, a file, or a folder, review only that
 (but read whatever it depends on). Otherwise review:
 
+{% if isMicroOsPlusIII -%}
+- the umbrella headers, the public entry points (for example
+  `include/cmsis-plus/rtos/os.h`, which includes the `rtos/os-*.h`
+  headers);
+- the other public headers in `include/`, with the inline and
+  template definitions at the end of each header, and in the
+  `*-inlines.h` headers (there is no `inlines/` folder);
+- the definitions in `src/`.
+{%- else -%}
 - the umbrella header (for example `include/micro-os-plus/<name>.h`);
 - the public headers in the folder named after it;
-- the inline and template definitions in its `inlines/` folder;
+- the inline and template definitions in the `inlines/` folder of
+  that folder (for example
+  `include/micro-os-plus/<name>/inlines/<file>-inlines.h`);
 - the definitions in `src/`.
+{%- endif %}
 {%- if hasXcdlPackage %}
 
 The build integration that lists the source files is `xcdl-package.jsonc`;
@@ -106,9 +130,14 @@ The newcomer reads only what a user reads: the user manual (on the
 website, if any), the umbrella header, and the declarations of the
 public headers, comments included (this is the only part of the review
 that reads the comments, because the users read them). The newcomer
-does not read the declarations in the `detail` namespace, the
-`inlines/` folder, `src/`, the tests, or the earlier reports. Every
-task that cannot be completed without them is a finding.
+does not read the declarations in the `{{ internalNamespace }}`
+namespace,
+{%- if isMicroOsPlusIII %} the inline definitions at the end of the headers,
+`src/`, the tests, or the earlier reports. Every task that cannot be
+completed without them is a finding.
+{%- else %} the `inlines/` folder, `src/`, the tests, or the earlier
+reports. Every task that cannot be completed without them is a finding.
+{%- endif %}
 
 Write one small program per task in `<scratch>/newcomer/`, and build
 it as the probes are built (see "Confirming Findings with Probes"). The
@@ -133,7 +162,7 @@ this folder, or, without such a list, the misuses that the
 constraints of the API are meant to reject), and build each with GCC
 and Clang. For each mistake, record the length of the first
 diagnostic, and whether it names the mistake in the user's terms, or
-shows only the internals (`detail` types, or a concept that fails deep
+shows only the internals (`{{ internalNamespace }}` types, or a concept that fails deep
 in the instantiation stack).
 
 The findings go to section 2 of the checks ("Usability"). A problem
@@ -176,7 +205,9 @@ The stripped files serve the design review only. The checks of the
 layout of the files (formatting, line length, header guards) are made
 on the original files.
 
-Check that each public header compiles on its own:
+Check that each public header compiles on its own (the `*-inlines.h`
+headers and the `inlines/` folders are skipped, since their definitions
+are included at the end of the headers that declare them):
 
 ```sh
 node .github/skills/design-review/scripts/check-headers.mjs <scratch>/headers \
@@ -197,7 +228,7 @@ xpacks/.bin/clang-format --dry-run --Werror \
 
 Follow "Confirming Findings with Probes" in
 `.github/skills/review-common.md`, and build the probes as described
-under "Probes" in `.github/skills/project.md`. In addition:
+under "Probes" in the project facts. In addition:
 
 - Build with both GCC and Clang when the question involves warnings,
   overload resolution, or name lookup. With Clang, `-Weverything`
@@ -214,6 +245,22 @@ under "Probes" in `.github/skills/project.md`. In addition:
   `-Wpsabi` that only appear there), compile the library and the probe
   with a 32-bit cross compiler as well (for example
   `arm-none-eabi-g++`, from the `xpacks/.bin/` folder of a test build
+{%- if isMicroOsPlusIII %}
+  folder). The headers need the application configuration
+  (`<cmsis-plus/os-app-config.h>`), a port, and the platform files, so
+  take the include folders and the definitions from the
+  `compile_commands.json` of a `qemu-cortex-m*` test build, and compile
+  with `-c`:
+
+  ```sh
+  arm-none-eabi-g++ -std=c++20 -mcpu=cortex-m4 -mthumb \
+    -mfloat-abi=hard -mfpu=fpv4-sp-d16 -fno-exceptions -fno-rtti \
+    -Wall -Wextra -Wpedantic -Wdouble-promotion \
+    -Wframe-larger-than=512 -fstack-usage \
+    <the -I and -D flags of the test build> \
+    -c <file> -o <scratch>/cross/<name>.o
+  ```
+{%- else %}
   folder, if any). Compiling with `-c` needs no platform files:
 
   ```sh
@@ -223,6 +270,7 @@ under "Probes" in `.github/skills/project.md`. In addition:
     -Wframe-larger-than=512 -fstack-usage \
     -Iinclude -c <file> -o <scratch>/cross/<name>.o
   ```
+{%- endif %}
 
 - For lifetime questions, compile the probe with
   `-g -fsanitize=address` (and `-fsanitize=undefined` for arithmetic,
@@ -275,8 +323,14 @@ to this library):
   with an implicit copy registers twice.
 - **Include order and configuration**: a type, a default, or an
   inline body that changes with the order of the includes, or with
+{%- if isMicroOsPlusIII %}
+  the configuration macros of `<cmsis-plus/os-app-config.h>` (the
+  `OS_INCLUDE_*`, `OS_USE_*`, and `OS_INTEGER_*` macros, and their
+  defaults in the headers), violates the one definition rule when two
+{%- else %}
   the macros of `micro-os-plus/project-config.h` and the
   `*-defines.h` headers, violates the one definition rule when two
+{%- endif %}
   translation units differ. Probe with two translation units that
   include the headers in different orders, or with different macros,
   linked together.
@@ -308,7 +362,7 @@ output, as its evidence.
 - **Public and internal**: which members of the public classes exist
   only for the library (setters, counters, mutable accessors)? Can a
   user break the internal state? Are internal constructors public?
-- **Leaks of `detail`**: `detail` types in public signatures, in base
+- **Leaks of `{{ internalNamespace }}`**: `{{ internalNamespace }}` types in public signatures, in base
   classes of public classes, or returned through `auto`, which force
   the users to name them.
 - **Extensibility**: are the classes that look extensible actually
@@ -333,31 +387,49 @@ output, as its evidence.
 - **Dead or misplaced code**: public helpers used only by the tests or
   not at all, value types in a traits namespace, implementation
   helpers in public namespaces.
+{%- if isMicroOsPlusIII %}
 - **File layout**: declarations in `include/`, inline and template
-  definitions in `include/.../inlines/<name>-inlines.h`, out-of-line
-  definitions in `src/<name>.cpp`, one file per header of the same
-{%- if hasXcdlPackage %}
-  name; every source file registered in `xcdl-package.jsonc`, and the
-  top-level `CMakeLists.txt` and `meson.build` matching the output of
-  `xpm run xcdl-export` (they are never edited by hand).
+  definitions at the end of the header that declares them (or in a
+  `*-inlines.h` header, when several headers share them), out-of-line
+  definitions in `src/<component>/<name>.cpp`, one file per header of
+  the same name
 {%- else %}
-  name; every source file listed in the CMake files.
+- **File layout**: declarations in `include/`, inline and template
+  definitions in the `inlines/` folders under `include/`, out-of-line
+  definitions in `src/<name>.cpp`, one file per header of the same
+  name
+{%- endif %}
+{%- if hasXcdlPackage %}; every source file registered in
+  `xcdl-package.jsonc`, and the top-level `CMakeLists.txt` and
+  `meson.build` matching the output of `npm run xcdl-export` (they are
+  never edited by hand).
+{%- else %}; every source file listed in the CMake files.
 {%- endif %}
 
 ### 4. Naming and consistency
 
 - **Case**: identifiers use `snake_case` (types, functions, variables,
   members); file names are lower-case words separated by dashes (for
+{%- if isMicroOsPlusIII %}
+  example `os-mutex.h`).
+{%- else %}
   example `<name>-inlines.h`).
+{%- endif %}
 - **Accessors**: getters and setters are nouns and share the name
   (`name()` and `name (const char* s)`), not `get_name()` and
-  `set_name()`. Getters have no side effects; setters return `void`
-  (no chaining) and change only the value they set.
+  `set_name()`. Getters have no side effects; setters
+{%- if isMicroOsPlusIII %}
+  return `void`, or `result_t` when they can fail (the error
+  conventions of the RTOS), never the object (no chaining),
+{%- else %}
+  return `void` (no chaining)
+{%- endif %}
+  and change only the value they set.
 - **Other member functions** start with a verb that states their
   effect. Flag names that do not describe the effect (a query that
   runs something, a `flush()` that does not flush the buffer).
 - Member functions named after types, which force elaborated type
-  specifiers (`class suite&`, `enum verbosity`).
+  specifiers (such as `class name&` or `enum name`).
 - Several names for one concept, or several spellings for one entity.
   When there are many, add a consistency table to the report.
 - Naming conventions with several meanings (the trailing underscore
@@ -374,12 +446,18 @@ output, as its evidence.
   `__GXX_RTTI` instead of `__cpp_rtti`).
 - **Header guards**: the path relative to `include/`, in upper case,
   with each non-alphanumeric character replaced by an underscore, and
-  a trailing underscore (for example `MICRO_OS_PLUS_<NAME>_INLINES_<FILE>_H_`);
-  unique across the project.
+{%- if isMicroOsPlusIII %}
+  a trailing underscore (for example `CMSIS_PLUS_RTOS_OS_MUTEX_H_`, for
+  `include/cmsis-plus/rtos/os-mutex.h`); unique across the project.
+{%- else %}
+  a trailing underscore (for example
+  `MICRO_OS_PLUS_<NAME>_INLINES_<FILE>_H_`); unique across the project.
+{%- endif %}
 - **Layout** (checked on the original files): the formatting matches
   `maintenance/config/.clang-format` (the command above); no line
-  exceeds 80 characters, except link URLs and the file path in a
-  `DO NOT EDIT` comment of a generated file.
+  is longer than 79 characters (the `ColumnLimit` of `.clang-format`),
+  except link URLs and the file path in a `DO NOT EDIT` comment of a
+  generated file.
 
 ### 5. Simplicity and duplication
 
@@ -465,7 +543,7 @@ names only, do not open them):
 ```markdown
 # Design review
 
-Date: <date>, on branch `<branch>`, commit `<hash>`.
+Date: <YYYY-MM-DD HH:MM>, on branch `<branch>`, commit `<hash>`.
 
 Scope: <files reviewed; that the Doxygen comments were ignored>.
 
@@ -478,16 +556,16 @@ Independence: the earlier reports in `maintenance/docs/`, and the
 commits and issues that refer to them, were deliberately not
 consulted.
 
-Summary: <n> problems (<open> open, <fixed> fixed, <withdrawn>
-withdrawn). <The most serious problems, by number, and the suggested
-order of work: defects first, then non-breaking clean-ups, then the
-breaking changes, grouped for one major release.>
+Summary: <n> problems. <The most serious problems, by number, and the
+suggested order of work: defects first, then non-breaking clean-ups,
+then the breaking changes, grouped for one major release.>
 
-<the meaning of the tags [breaking], [internal], and [confirmed]>
+<the meaning of the tags [breaking], [internal], [confirmed], and
+[deprecated]>
 
 ## 1. Defects
 
-- **#1 — <short title>.** [breaking|internal] **[confirmed]**
+- **#1 — <short title>.** **[breaking]** **[confirmed]**
   `<file>` lines <n> to <m>: <what is wrong, the evidence, and the
   suggested change>
 
@@ -511,11 +589,12 @@ breaking changes, grouped for one major release.>
 ```
 
 Paths in the report are relative to the repository root, or shorter
-when "Paths" in `.github/skills/project.md` allows it; `src/` paths are
+when "Paths" in the project facts allows it; `src/` paths are
 always written in full.
 
-Clearly mark the items related to deprecated functionality with the
-tag `[deprecated]`, and group them at the end of their section.
+Tag the items related to deprecated functionality **[deprecated]**
+(see "Judging Findings" in `.github/skills/review-common.md`), and group
+them at the end of their section.
 
 ## Procedure
 

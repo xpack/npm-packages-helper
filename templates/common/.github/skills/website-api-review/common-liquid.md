@@ -104,7 +104,9 @@ the published URLs follow the namespaces.
 a page is published under the slug that its front matter gives.
 {%- endif %}
 Each downloaded file is named after its URL, with `--` in place of `/`
-{%- if isCpp %}
+{%- if isCpp and isMicroOsPlusIII %}
+(for example `classes--os--rtos--<name>.html`),
+{%- elsif isCpp %}
 (for example `classes--micro-os-plus--<name>.html`),
 {%- else %},
 {%- endif %}
@@ -176,9 +178,11 @@ the skill); when a later request updates the report (for example "fix
 #7"), keep the numbers, and number any new problem after the highest
 existing number.
 {%- if isCpp %}
-When the user refers to a number, change the named source (use the
-`doxygen-review` rules for header comments), regenerate the pages if
-asked, and update the status of the item in the report.
+When the user refers to a number, follow "Acting on an Item" in
+`.github/skills/review-common.md`: change the named source (use the
+`doxygen-review` rules for header comments), regenerate the pages only
+if asked, run the examples again, and update the status of the item in
+the report.
 {%- else %}
 When the user refers to a number, follow "Acting on an Item" in
 `.github/skills/review-common.md`: change the named source (the TSDoc

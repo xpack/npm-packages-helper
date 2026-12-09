@@ -5,20 +5,14 @@ DO NOT EDIT!
 Automatically generated from template file: {{ fromFilePath }}.
 -->
 
-{%- assign hasWar = false %}
-{%- if githubProjectOrganization == 'micro-os-plus' and topConfig.useDoxygen %}
-{%- assign hasWar = true %}
-{%- elsif githubProjectOrganization != 'micro-os-plus' and hasFolderWebsitePackage and topConfig.isTypescript %}
-{%- assign hasWar = true %}
-{%- endif %}
-
 This folder holds the agent skills of the project, shared by GitHub
-Copilot (through `.github/copilot-instructions.md`) and Claude Code.
+Copilot (through `.github/copilot-instructions.md`, which points to
+`CLAUDE.md`, where the skills are named) and Claude Code.
 The files are in `.claude/skills`, where Claude Code looks for them;
 `.github/skills` is a symbolic link to that folder, so that the paths
 `.github/skills/...` used by the instruction files and the skills are
-valid. Each skill is a sub-folder with a `SKILL.md` file, whose front matter (`name`,
-`description`) tells the agent when to use it.
+valid. Each skill is a sub-folder with a `SKILL.md` file, whose front
+matter (`name`, `description`) tells the agent when to use it.
 
 Most of the files are generated from the templates of the
 `npm-packages-helper` package, and are regenerated with
@@ -33,7 +27,7 @@ explains which is which, and where each kind of rule goes.
 | `README.md` (this file) | template | yes |
 | `review-common.md` | template | yes |
 | `<skill>/SKILL.md`, `<skill>/scripts/*` | template | yes |
-{%- if hasWar %}
+{%- if hasWebsiteApiReview %}
 | `website-api-review/common.md` | template | yes |
 {%- endif %}
 | `project-defaults.md` | template | yes |
@@ -48,7 +42,7 @@ explains which is which, and where each kind of rule goes.
   (judging, tagging, and numbering the findings, the names and the
   format of the report files, and acting on an item); it is not a
   skill.
-{%- if hasWar %}
+{%- if hasWebsiteApiReview %}
 - `website-api-review/common.md` holds the procedures of that skill that
   do not depend on how the API pages are generated (the published
   version, reading the pages, the local build, numbering, and the
@@ -89,12 +83,12 @@ explains which is which, and where each kind of rule goes.
 {%- if hasFolderWebsitePackage %}
 - `website-review` — a review of the website, except the API pages;
 {%- endif %}
-{%- if topConfig.useDoxygen %}
+{%- if hasWebsiteApiReview %}
 - `website-api-review` — a review of the API reference pages of the
   website;
 {%- endif %}
 {%- if hasXcdlPackage %}
-- `xcdl` — how `xcdl-package.jsonc` generates the CMake and meson
+- `xcdl` — how `xcdl-package.jsonc` generates the CMake and Meson
   files.
 {%- endif %}
 {%- else %}
@@ -117,7 +111,7 @@ explains which is which, and where each kind of rule goes.
 {%- if hasFolderWebsitePackage %}
 - `website-review` — a review of the website, except the API pages;
 {%- endif %}
-{%- if hasFolderWebsitePackage and topConfig.isTypescript %}
+{%- if hasWebsiteApiReview %}
 - `website-api-review` — a review of the API reference pages of the
   website, generated from the TSDoc comments.
 {%- endif %}
@@ -186,10 +180,13 @@ milestones:
 The templates are in the `npm-packages-helper` package:
 
 - `templates/common/.github/skills/` — the files regenerated every
-  time (the sub-folders named `_micro-os-plus/` and `_xpack/` hold the
-  files of a single organisation; the folder name is removed when the
-  file is generated);
-- `templates/first-time/.github/skills/project-liquid.md` — the stub of
+  time (the sub-folders named `_micro-os-plus/`, `_micro-os-plus-iii/`,
+  and `_xpack/` hold the files of a single kind of project; the folder
+  name is removed when the file is generated; `_micro-os-plus-iii/` is
+  a link to `_micro-os-plus/`, whose templates test `isMicroOsPlusIII`
+  for the differences of µOS++ IIIe; the xPack Dev Tools projects have
+  no skills);
+- `templates/first-time/.claude/skills/project-liquid.md` — the stub of
   `project.md`; the defaults are in
   `templates/common/.github/skills/project-defaults-liquid.md`.
 

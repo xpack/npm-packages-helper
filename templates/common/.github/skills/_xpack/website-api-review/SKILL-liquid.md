@@ -47,14 +47,18 @@ affect the reference (for example a deprecated accessor that the pages
 list before the supported members), and cross-reference the latest
 `maintenance/docs/DESIGN-REVIEW-<n>.md`.
 
-Read `.github/skills/website-api-review/common.md` (the published version,
-reading the pages, the local build, numbering, and the procedure), and
-`.github/skills/review-common.md` (the rules shared by the review
-skills), `.github/skills/tsdoc-rules.md`, and `.github/skills/project.md`
-first, and `project.md` in this folder, if it exists (for the pages,
-the vocabulary, the claims to check, and the past findings of this
-project); their rules extend these, and take precedence where they
-differ.
+Read first `.github/skills/website-api-review/common.md` (the published
+version, reading the pages, the local build, numbering, and the
+procedure), `.github/skills/review-common.md` (the rules shared by the
+review skills), and `.github/skills/tsdoc-rules.md`, and then the
+project facts: `.github/skills/project-defaults.md` (the defaults),
+`.github/skills/project.md` (the differences of the project), and
+`project.md` in this folder, if it exists (for the pages, the
+vocabulary, the claims to check, and the past findings of this
+project). A heading that is absent from `project.md` keeps the default;
+where the project facts disagree, the later file in this list takes
+precedence, and the project facts take precedence over the other files
+and over this one.
 
 ## Scope
 
@@ -324,7 +328,7 @@ members that outnumber the supported ones on a page, protected members
 that are an implementation detail, names that differ for the same
 concept, and types that appear in signatures but have no page. Read the
 latest `maintenance/docs/DESIGN-REVIEW-<n>.md` first, and write "Same as
-DESIGN-REVIEW-<n> #m" or "Overlaps DESIGN-REVIEW-<n> #m" instead of
+DESIGN-REVIEW-<n>.md #m" or "Overlaps DESIGN-REVIEW-<n>.md #m" instead of
 repeating its analysis; when there is none, report only what the
 reference exposes. These items are decisions for the maintainer; say so.
 
@@ -349,10 +353,10 @@ Build a table of the names used for the same thing and propose one:
 
 ### 6. Language and style
 
-The rules are those of `.github/copilot-instructions.md` (Language and
-Tone, and the Documentation rules): British English, formal tone, no
-contractions, the Oxford comma, "folder" rather than "directory", and
-lines shorter than 80 characters in the TSDoc comments. In addition:
+The rules are those of `CLAUDE.md` ("Language and Tone", and
+"Documentation"): British English, formal tone, no contractions, the
+Oxford comma, "folder" rather than "directory", and lines shorter than
+80 characters in the TSDoc comments. In addition:
 
 - count the boilerplate sentences repeated in every comment and the
   inflated words ("seamless", "advanced", "enhance", "facilitate",
@@ -397,9 +401,9 @@ shorter than 80 characters (tables excepted):
 ```markdown
 # Website API reference review
 
-Date: <date from `date '+%Y-%m-%d %H:%M'`>, on branch `<branch>`,
-commit `<hash>`; published site built from `{{ publishedBranch }}` commit
-`<hash>` (or: local build of the working tree).
+Date: <YYYY-MM-DD HH:MM>, on branch `<branch>`, commit `<hash>`;
+published site built from `{{ publishedBranch }}` commit `<hash>` (or:
+local build of the working tree).
 
 Scope: <pages and sources reviewed; the rest of the website is in
 the latest WEBSITE-REVIEW-<n>.md, the library design in the latest
@@ -410,8 +414,7 @@ whether the committed pages were current with `src/`; the results of
 the lint and api-extractor checks; the Node.js version used for the
 probes; the examples run>.
 
-Summary: <n> problems (<open> open, <fixed> fixed, <withdrawn>
-withdrawn). <The most serious problems, by number, and the suggested
+Summary: <n> problems. <The most serious problems, by number, and the suggested
 order of work: regenerate, defects, missing information, presentation,
 language; the API design decisions last.>
 
