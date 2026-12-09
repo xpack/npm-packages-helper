@@ -16,7 +16,6 @@
     "0.23.2"
   ],
   "hasObjectLibrary": true,
-  "useDoxygen": true,
   "hasTestAll": true,
-  "useSelfHostedRunners": false
+  "useDoxygen": true
 }
