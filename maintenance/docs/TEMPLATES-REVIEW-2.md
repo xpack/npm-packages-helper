@@ -29,7 +29,7 @@ file names is omitted.
 
 ## Summary
 
-18 items.
+18 items: 1 open (#9), and 17 fixed.
 
 The most serious are #1 (a command that fails, named in seven
 templates; fixed), #10 and #11 (the review scripts report hundreds of false
@@ -67,7 +67,7 @@ say that the scripts of the top folder are npm scripts (`scripts`, run
 with `npm run`), and that those of `tests/package.json` are xpm actions
 (`xpack.actions`, run with `xpm run`).
 
-Fixed (not yet committed): the seven templates write
+Fixed in d471b18: the seven templates write
 `npm run xcdl-export`; the `xcdl` skill also says that the top-level
 script is an npm script; `project-defaults.md` and the `xcdl` skill
 give the tests command (`xpm run xcdl-export -C tests`) only for IVe
@@ -98,7 +98,7 @@ works: compile the probe with the flags of a test build, taken from its
 `compile_commands.json`, and link it with the objects of that build;
 or say that the method must be given under "Probes" in `project.md`.
 
-Fixed (not yet committed): for IIIe, the "Probes" section of
+Fixed in d471b18: for IIIe, the "Probes" section of
 `project-defaults.md` now says that the sources cannot be compiled
 alone, and gives the method (the flags of a test of an existing test
 build folder, linked with its objects, except those of the test
@@ -122,7 +122,7 @@ description, "When to Use", "Current Status", "Manual edits", and
 Proposed change: condition the `xcdl-test.jsonc` text on the presence
 of such files (a new context flag), not on `hasFolderTestsPackage`.
 
-Fixed (not yet committed): a new context flag, `hasXcdlTests`
+Fixed in ebf4fbf and d471b18: a new context flag, `hasXcdlTests`
 (`scripts-helper.mjs`, documented in `README.md`), is true when
 `tests/scripts/xcdl-export.mjs` exists. The `xcdl` skill (description,
 "When to Use", "Current Status", "Manual edits", and "Properties") and
@@ -143,7 +143,7 @@ Proposed change: condition the "Testing" section on
 `hasFolderTestsPackage`, and the folder entries on the folders that
 exist.
 
-Fixed (not yet committed): "Testing" is conditional on
+Fixed in ebf4fbf and d471b18: "Testing" is conditional on
 `hasFolderTestsPackage`, and says "The project has no tests." otherwise,
 as `project-defaults.md` does. The `/src`, `/include`, and `/tests`
 entries of "Folder Structure" depend on the new flags `hasFolderSrc` and
@@ -169,7 +169,7 @@ Proposed change: use the condition of the generator
 (`hasFolderWebsitePackage and topConfig.useDoxygen`) in the four
 places, and one property for the website in `CLAUDE.md`.
 
-Fixed (not yet committed): one new context flag, `hasWebsiteApiReview`
+Fixed in ebf4fbf and d471b18: one new context flag, `hasWebsiteApiReview`
 (`scripts-helper.mjs`, documented in `README.md`), true for a µOS++
 project with a website and `useDoxygen`, and for an xPack project with
 a website and TypeScript. The generator skips the skill with it, and
@@ -195,7 +195,7 @@ project fact (for example a "Doxygen" heading in
 `project-defaults.md`, or a `topConfig` property), with
 `website/doxygen/config.doxyfile` as the default.
 
-Fixed (not yet committed): two new context values
+Fixed in ebf4fbf and d471b18: two new context values
 (`scripts-helper.mjs`, documented in `README.md`): `doxygenFolder`
 (`website/doxygen`, or `doxygen` when only that folder has a
 `config.doxyfile` or `config-common.doxyfile`), and `hasDoxygenConfig`
@@ -224,7 +224,7 @@ formatting check that the same skills run.
 Proposed change: write "at most 79 characters (the `ColumnLimit` of
 `.clang-format`)" in both skills.
 
-Fixed (not yet committed): both skills say "no line is longer than 79
+Fixed in d471b18: both skills say "no line is longer than 79
 characters (the `ColumnLimit` of `.clang-format`)". The other
 statements ("below 80", "shorter than 80") already mean 79, and the
 `_xpack` skills, whose projects use Prettier, are unchanged.
@@ -243,7 +243,7 @@ reports their setters as problems, and proposes breaking changes.
 Proposed change: for IIIe, state that a setter that can fail returns
 `result_t`.
 
-Fixed (not yet committed): for IIIe, the rule says that setters return
+Fixed in d471b18: for IIIe, the rule says that setters return
 `void`, or `result_t` when they can fail, never the object (no
 chaining); the IVe text is unchanged. The "Restrictions" of the `rtos`
 `design-review/project.md` say only that errors are reported as
@@ -286,7 +286,7 @@ Proposed change: for IIIe, skip the `*-inlines.h` headers, as the
 `inlines/` folders are skipped for IVe, and update the comments of the
 script and the text of the skill.
 
-Fixed (not yet committed): the script skips every `*-inlines.h` file, in
+Fixed in cd349e6 and d471b18: the script skips every `*-inlines.h` file, in
 addition to the `inlines/` folders (the same for IVe, where the files
 are in those folders); its comments and the text of the skill say so.
 Tested in `rtos` with the flags of `synthetic-posix-cmake-clang-debug`
@@ -308,7 +308,7 @@ are after the `// ===== Inline & template implementations` line (line
 Proposed change: for IIIe, treat the blocks after that separator line
 (or the blocks that start with `@details`) as definition comments.
 
-Fixed (not yet committed): the script treats the comments after the
+Fixed in cd349e6: the script treats the comments after the
 `// ===== Inline & template implementations` line as definitions, which
 need no `@brief`; the line is in the headers of `rtos` that have inline
 definitions. A second false positive, found on the way, was fixed too:
@@ -334,7 +334,7 @@ Proposed change: exclude the review reports, and the other documents
 that the user leaves uncommitted on purpose, from step 1 and from the
 sentence of `github-commit`.
 
-Fixed (not yet committed): step 1 of `review-common.md` concerns the
+Fixed in d471b18: step 1 of `review-common.md` concerns the
 uncommitted changes "to the code", and says that the review reports,
 which step 8 leaves for the user to commit, are not such changes; the
 sentence of `github-commit` has the same exception, with a reference
@@ -354,7 +354,7 @@ Proposed change: either remove `doxygen-review` from the list, or add
 to the skill the instruction to read the sections of
 `review-common.md` that apply to it.
 
-Fixed (not yet committed), with the first solution: `doxygen-review`
+Fixed in d471b18, with the first solution: `doxygen-review`
 fixes the comments and summarises the result for the user, with no
 numbered report, so `review-common.md` no longer lists it among its
 readers, and says in a short paragraph that the skill does not read it.
@@ -383,7 +383,8 @@ Proposed change: state that the top-level scripts run from the
 project root (as the npm scripts do), and make the scripts follow the
 other two rules (or relax the rules).
 
-Fixed (not yet committed), with a mix of both: the skill now states
+Fixed in cd349e6 and d471b18, and 28ef089 in `helpers/tests`, with a mix
+of both: the skill now states
 that the scripts run from the project root by an npm script take their
 files relative to the current folder (the rule "never rely on the
 current folder" applies to the files beside the script), and that the
@@ -436,7 +437,7 @@ of the scripts (79 characters), indented by two spaces.
 Proposed change: rewrap the paragraphs around the Liquid tags, and
 shorten the separator of the example by two dashes.
 
-Fixed (not yet committed): the paragraphs of the places listed above
+Fixed in d471b18: the paragraphs of the places listed above
 were rewrapped, with the line break after the Liquid tag instead of
 before it; so were the paragraphs that my fixes of #1 to #14 had joined
 or broken the same way (`xcdl`, `website-review`, and the skill that
@@ -469,7 +470,7 @@ rendering read as written for another project.
 
 Proposed change: add `isMicroOsPlusIII` branches, or neutral examples.
 
-Fixed (not yet committed): the description of `design-review` says
+Fixed in cd349e6 and d471b18: the description of `design-review` says
 "headers and src/" for IIIe; its elaborated-specifier example is
 neutral (`class name&`, `enum name`) for both editions; the exception
 for the "Rejects ..." overloads of `doxygen-review` is generated only
@@ -495,7 +496,7 @@ Rendered for `rtos` (no µTest++ terms left in the four files) and for
   and `github-commit`, while `review-common.md` writes all of them in
   bold.
 
-Fixed (not yet committed):
+Fixed in d471b18:
 
 - the last item of "Related skills" ends with a full stop, whichever
   the website skills present;
@@ -528,7 +529,7 @@ through the redirection of GitHub.
 Proposed change: update the three URLs in `rtos/package.json`, in a
 commit of `rtos`, and regenerate its top commons.
 
-Fixed (not yet committed, in the `rtos` submodule): the three URLs of
+Fixed in 46fbbef4 (the `rtos` submodule): the three URLs of
 `rtos/package.json` (`repository`, `homepage`, and `bugs`) name
 `micro-os-plus-iii-rtos-xpack`; the package name
 `@micro-os-plus/micro-os-plus-iii` is unchanged. Rendered with the new

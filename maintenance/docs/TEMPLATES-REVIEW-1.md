@@ -32,7 +32,8 @@ file names is omitted.
 ## Summary
 
 26 items: #1 to #17 and #19 to #26 fixed, and #18 withdrawn.
-All items are fixed or withdrawn; none is committed yet.
+All items are fixed or withdrawn, and committed; the note of each item
+names the commits.
 
 ## Structure
 
@@ -63,7 +64,7 @@ Two solutions:
 - remove the copy, render `_micro-os-plus` for both editions, and
   express the differences with `isMicroOsPlusIII`.
 
-Fixed (not yet committed) with the second solution:
+Fixed in 64e2bab and d471b18 with the second solution:
 
 - `skills/_micro-os-plus-iii` and `.github/workflows/_micro-os-plus-iii`
   (also identical copies) are links to the `_micro-os-plus` folders
@@ -102,7 +103,7 @@ rules:
 The generated file has three lines, which only point to `CLAUDE.md`;
 the "Language and Tone" section is in `CLAUDE.md`.
 
-Fixed (not yet committed), together with #3: the four sentences name
+Fixed in d471b18, together with #3: the four sentences name
 the sections of `CLAUDE.md` ("Git Commits", "Documentation", and
 "Language and Tone"). The same claim was also corrected in
 `skills/website-review/SKILL.md` (the project rules, line 264), in
@@ -118,7 +119,7 @@ syntax belongs to Claude Code, and Copilot does not resolve it. The
 pointer must also name `.claude/project.md`. Separately, "overview,
 layout and build commands" lacks the Oxford comma.
 
-Fixed (not yet committed): `copilot-instructions.md` names both
+Fixed in d471b18: `copilot-instructions.md` names both
 `CLAUDE.md` and `.claude/project.md`, says that the second takes
 precedence, and explains why both are named; the skills are mentioned
 only where `CLAUDE.md` names them (not for xPack Dev Tools).
@@ -133,7 +134,7 @@ only. A probe confirms that Clang reports
 `#if !defined(__clang__)` guard; as written, the example breaks the
 rule that it illustrates.
 
-Fixed (not yet committed): the GCC-only pragma is in the `#else` branch
+Fixed in d471b18: the GCC-only pragma is in the `#else` branch
 of the `defined(__clang__)` test, as in the IIIe headers (for example
 `rtos/include/cmsis-plus/posix-io/io.h`), and the text explains why.
 The example compiles without warnings with Clang (`-Weverything
@@ -151,7 +152,7 @@ The example compiles without warnings with Clang (`-Weverything
 - Line 20 is longer than 80 characters, and "meson" should be
   "Meson".
 
-Fixed (not yet committed): the path of the stub is corrected, the list
+Fixed in d471b18: the path of the stub is corrected, the list
 names `_micro-os-plus/`, `_micro-os-plus-iii/` (and that it is a link,
 see #1), and `_xpack/`, the long line is rewrapped, and "Meson" is
 capitalised. The item was partly wrong: `.github/skills/` has no
@@ -169,7 +170,7 @@ check, of the Doxygen review, and of the website reviews as well. Under
 the new rule of `github-commit`, an issue is required only for the
 findings of a code review or of a design review.
 
-Fixed (not yet committed): step 2 refers to "GitHub Issues" in
+Fixed in d471b18: step 2 refers to "GitHub Issues" in
 `github-commit`; it offers to create an issue only for the items of a
 code review or of a design review, and, for the other reviews, uses an
 issue only when the user gives one. The "One item at a time" paragraph
@@ -181,7 +182,7 @@ now says "from the GitHub issue, if any".
 closing comment". The `github-commit` skill posts the comment only
 after the push, and only when the commit has `Fixes #N`.
 
-Fixed (not yet committed): the bullet now says "After a commit with a
+Fixed in d471b18: the bullet now says "After a commit with a
 `Fixes #N` trailer is pushed, add the closing comment".
 
 ## Boilerplate Not Yet Fixed Outside `github-commit`
@@ -199,7 +200,7 @@ state the precedence. It is in:
 
 The corrected paragraph of `github-commit` can be reused.
 
-Fixed (not yet committed): the ten paragraphs, and the two of
+Fixed in d471b18: the ten paragraphs, and the two of
 `skills/_xpack/` (`code-review` and `design-review`), follow the
 paragraph of `github-commit`. The paragraphs of the review skills name
 `review-common.md` (and the other shared files) first, then the
@@ -217,7 +218,7 @@ are in `review-common`, `create-github-issue`, `consistency-check`,
 `create-javascript-mjs`, `code-review`, `design-review`,
 `doxygen-review`, and `website-api-review`.
 
-Fixed (not yet committed): the references say "in the project facts",
+Fixed in d471b18: the references say "in the project facts",
 a term that the opening paragraph of each skill, and "the project
 facts" in `review-common.md`, define as the two files. With the copies
 of #1 removed, 17 references remained; two more were corrected in
@@ -230,7 +231,7 @@ of this project in `.github/skills/project.md`". The precedence stated
 in `review-common.md`, lines 37–38, omits `project-defaults.md` as
 well.
 
-Fixed (not yet committed): `CLAUDE.md` names both files;
+Fixed in d471b18: `CLAUDE.md` names both files;
 `review-common.md` names the two files "the project facts", and states
 that `project.md` takes precedence over `project-defaults.md`, and both
 over `review-common.md`.
@@ -249,7 +250,7 @@ over `review-common.md`.
 - `CLAUDE-liquid.md` also has "non-qemu" in lower case, and the
   awkward "run one by one specific actions".
 
-Fixed (not yet committed): "Testing" in `CLAUDE.md` and "Tests" in
+Fixed in d471b18: "Testing" in `CLAUDE.md` and "Tests" in
 `project-defaults.md` state the same rules: every command has
 `-C tests`, the single configuration is run with `setup`, `build`, and
 `test`, the tests on QEMU run directly, and those on a physical board
@@ -271,7 +272,7 @@ skills read the project facts.
 These are the IVe texts; the IIIe branches added for #1 describe
 the IIIe layout, where there is no `inlines/` folder.
 
-Fixed (not yet committed): the IVe texts say "the `inlines/` folders
+Fixed in d471b18: the IVe texts say "the `inlines/` folders
 under `include/`", and those that define the layout give the example
 `include/micro-os-plus/<name>/inlines/<file>-inlines.h` (the layout of
 `micro-test-plus-xpack`). `CLAUDE.md`, `review-common.md` (step 3 of
@@ -287,7 +288,7 @@ return the status, which is assigned to `process.exitCode`. Yet the
 first skill says that it follows the second. The label "Ends and
 sections" is also unclear.
 
-Fixed (not yet committed): `rewrite-bash-to-javascript` returns the
+Fixed in d471b18: `rewrite-bash-to-javascript` returns the
 status 1 up to `main()`, which assigns it to `process.exitCode`, and
 refers to "Structure and exit status" in `create-javascript-mjs`. That
 rule now forbids `process.exit()` on every path, including the error
@@ -303,7 +304,7 @@ scripts themselves do not follow the rule; see #25.
   branch and the commit;
 - `design-review` and `consistency-check`: `<date>`.
 
-Fixed (not yet committed): all the skills, those of `skills/_xpack/`
+Fixed in d471b18: all the skills, those of `skills/_xpack/`
 included, use
 ``Date: <YYYY-MM-DD HH:MM>, on branch `<branch>`, commit `<hash>`.``;
 `review-common.md` shows it in a code block, and says that the reviews
@@ -315,7 +316,7 @@ of a website add the published version after a semicolon.
 `review-common.md` and `github-commit` write `DESIGN-REVIEW-3.md #12`,
 with the `.md` extension.
 
-Fixed (not yet committed): "Numbering" in `review-common.md` makes the
+Fixed in d471b18: "Numbering" in `review-common.md` makes the
 form with `.md` the rule, everywhere (reports, commit messages, and
 GitHub issues), and says why: the file name keeps the item from being
 mistaken for a GitHub issue. `consistency-check` (twice),
@@ -328,7 +329,7 @@ it.
 `review-common.md` defines only `[breaking]`, `[internal]`, and
 `[confirmed]`.
 
-Fixed (not yet committed): `review-common.md` defines **[deprecated]**
+Fixed in d471b18: `review-common.md` defines **[deprecated]**
 with the other tags (the skills that use it say where its items go),
 and `design-review` refers to that definition, and lists the tag in the
 explanation of the tags at the top of its report.
@@ -340,7 +341,7 @@ The summary templates of `design-review`, `consistency-check`, and
 "(<open> open, <fixed> fixed, <withdrawn> withdrawn)"; a new report
 never has fixed or withdrawn items.
 
-Fixed (not yet committed): the summary of a new report gives only the
+Fixed in d471b18: the summary of a new report gives only the
 number of problems (`consistency-check` also the counts per section),
 in `consistency-check`, `website-review`, and both versions (µOS++ and
 xPack) of `design-review` and of `website-api-review`.
@@ -374,7 +375,7 @@ to any.
   - `xcdl`, line 19 ("compiler/linker option or a dependency").
 - `xcdl`, line 93: "project specific" should be "project-specific".
 
-Fixed (not yet committed): the sentence of `project-defaults.md` reads
+Fixed in d471b18: the sentence of `project-defaults.md` reads
 "the files with a `DO NOT EDIT!` header are not edited directly, but
 through their templates."; the four Oxford commas are added (the
 `xcdl` one as "a compiler or linker option, or a dependency"); and
@@ -393,7 +394,7 @@ through their templates."; the four Oxford commas are added (the
 - "the inline definitions in the `inlines` folder" is wrong for IIIe
   (fixed with #12).
 
-Fixed (not yet committed): "Code Style" names
+Fixed in d471b18: "Code Style" names
 `maintenance/config/.clang-format` and no longer Prettier, and gives an
 example of nested namespaces (`os::rtos` for IIIe); "Documentation"
 says "member functions, data members"; the headings are "Includes
@@ -412,7 +413,7 @@ Outside the main scope, but visible in the generated files
 - trailing spaces on lines 58, 73, 74, 76, and 77;
 - the lower case "inside html lists".
 
-Fixed (not yet committed): the typos are corrected ("document",
+Fixed in d471b18: the typos are corrected ("document",
 "ESLint"), the trailing spaces and the double spaces removed, "HTML",
 "Markdown", and "Prettier" are capitalised, the bullets start with a
 capital letter and end with a full stop, and the lines longer than 80
@@ -425,7 +426,7 @@ descriptions of the xPack Dev Tools part are corrected in the same way
 
 `CLAUDE-liquid.md`, line 175: the rule applies to every project.
 
-Fixed (not yet committed): the rule is now the last bullet of
+Fixed in d471b18: the rule is now the last bullet of
 "General", which every project receives, in place of the paragraph in
 the µOS++ "Folder Structure" section.
 
@@ -435,7 +436,7 @@ the µOS++ "Folder Structure" section.
 - `templates/first-time/.claude/skills/project-liquid.md` breaks
   "Review Documents" across two lines.
 
-Fixed (not yet committed): both paragraphs are rewrapped.
+Fixed in d471b18: both paragraphs are rewrapped.
 
 ### 24. Smaller mismatches (fixed)
 
@@ -456,7 +457,7 @@ Fixed (not yet committed): both paragraphs are rewrapped.
   `review-common.md`, unlike the xPack branch.
 - `doxygen-review`: "clang" should be "Clang".
 
-Fixed (not yet committed):
+Fixed in d471b18:
 
 - the "Probes" default creates `$P` and says that the probe program
   `p1.cpp` is written there first;
@@ -491,7 +492,7 @@ that imitates them breaks the rule. The generator in
 `maintenance/scripts/` (15 calls) is outside the templates, but is
 described by the same skill in `CLAUDE.md`.
 
-Fixed (not yet committed): the nine templates now have a `main()` that
+Fixed in cd349e6: the nine templates now have a `main()` that
 returns the status, which is assigned to `process.exitCode`; none calls
 `process.exit()`. The status is 0 on success, 1 for invalid arguments
 and for expected errors (in `xcdl-export`, an `ExpectedError` thrown by
@@ -512,8 +513,8 @@ generator scripts, which are not templates, are item #26.
 helper functions exit the process from deep inside, and the main flow
 of the generator is at the top level of the module, without a `main()`.
 
-Fixed (not yet committed): `scripts-helper.mjs` exports an
-`ExpectedError`, which replaces all 11 calls (the messages are kept;
+Fixed in ebf4fbf, and 9e75dd5 in `helpers/tests`: `scripts-helper.mjs`
+exports an `ExpectedError`, which replaces all 11 calls (the messages are kept;
 the silent exit for a blog post that contains Liquid markers now names
 the file, and the JSON parsing error now carries only the message of
 the exception, not the whole object). `generate-top-commons.mjs` has
