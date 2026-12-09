@@ -95,6 +95,11 @@ const deepMerge = (target, source) => {
 // (replacing the bash
 // `parse_options()` helper, which left the same values as exported
 // environment variables).
+// An error caused by the input or by the configuration of the project,
+// not by a defect of the script; the entry points report its message
+// and set the exit status to 1.
+export class ExpectedError extends Error {}
+
 export const parseOptions = (argv) => {
   const options = {
     doInit: false,
@@ -227,11 +232,23 @@ const inspectEnvironment = (context, projectFolderPath) => {
   context.hasFolderTestsPackage = existsSync(
     path.join(projectFolderPath, 'tests', 'package.json')
   )
+  context.hasFolderSrc = existsSync(path.join(projectFolderPath, 'src'))
+  context.hasFolderInclude = existsSync(
+    path.join(projectFolderPath, 'include')
+  )
   // The µOS++ projects that generate their top CMake and Meson files
   // with `xcdl-export`; the others (for example the STM32CubeMX device
   // packages, or the helpers) get no xcdl skill and no xcdl scripts.
   context.hasXcdlPackage = ['xcdl-package.jsonc', 'xcdl-package.json'].some(
     (name) => existsSync(path.join(projectFolderPath, name))
+  )
+
+  // The projects whose tests have their own `xcdl-export.mjs`, which
+  // generates the CMake and Meson files of the test programs from the
+  // `xcdl-test.jsonc` files (the IVe projects; in IIIe, the test sources
+  // are in a separate project).
+  context.hasXcdlTests = existsSync(
+    path.join(projectFolderPath, 'tests', 'scripts', 'xcdl-export.mjs')
   )
 
   const branches = gitBranches(projectFolderPath)
@@ -264,8 +281,7 @@ const inspectEnvironment = (context, projectFolderPath) => {
   } else if (context.hasBranchXpack) {
     context.branchWebsite = 'xpack'
   } else {
-    console.log('Branch?')
-    process.exit(1)
+    throw new ExpectedError('Branch?')
   }
 
   if (context.hasBranchWebpreview) {
@@ -277,8 +293,7 @@ const inspectEnvironment = (context, projectFolderPath) => {
   } else if (context.hasBranchXpack) {
     context.branchWebpreview = 'xpack'
   } else {
-    console.log('Branch preview?')
-    process.exit(1)
+    throw new ExpectedError('Branch preview?')
   }
 
   if (context.hasBranchXpack) {
@@ -291,8 +306,7 @@ const inspectEnvironment = (context, projectFolderPath) => {
   } else if (context.hasBranchMaster) {
     context.branchMain = 'master'
   } else {
-    console.log('Branch main?')
-    process.exit(1)
+    throw new ExpectedError('Branch main?')
   }
 
   context.releaseDate = formatReleaseDate(new Date())
@@ -632,19 +646,17 @@ const writeTopTemplateConfig = (
 
   if (rawTopConfig.preferredName) {
     if (outputCount !== configCount) {
-      console.log(
+      throw new ExpectedError(
         `top-templates.json has ${outputCount} properties, but topConfig has ` +
           `${configCount} properties`
       )
-      process.exit(1)
     }
   } else {
     if (outputCount !== configCount + 1) {
-      console.log(
+      throw new ExpectedError(
         `top-templates.json has ${outputCount} properties, but topConfig has ` +
           `${configCount} properties, plus preferredName`
       )
-      process.exit(1)
     }
   }
 }
@@ -866,8 +878,7 @@ const processWebsiteConfig = (context, websiteFolderPath, options) => {
     ) {
       rawWebsiteConfig = {}
     } else {
-      console.log('Missing websiteConfig')
-      process.exit(1)
+      throw new ExpectedError('Missing websiteConfig')
     }
   }
 
@@ -944,11 +955,10 @@ const writeWebsiteTemplateConfig = (
   const outputCount = Object.keys(output).length
   const configCount = Object.keys(rawWebsiteConfig).length
   if (outputCount !== configCount) {
-    console.log(
+    throw new ExpectedError(
       `website-templates.json has ${outputCount} properties, but websiteConfig has ` +
         `${configCount} properties`
     )
-    process.exit(1)
   }
 }
 
@@ -1001,8 +1011,7 @@ const processTestsConfig = (context, testsFolderPath) => {
       rawTestsConfig = {}
     }
   } catch (error) {
-    console.error('Error parsing JSON:', error)
-    process.exit(1)
+    throw new ExpectedError(`Error parsing JSON: ${error.message}`)
   }
 
   rawTestsConfig ??= {}
@@ -1034,14 +1043,12 @@ export const computeContext = ({
   options,
 }) => {
   if (!projectFolderPath) {
-    console.error('missing mandatory projectFolderPath...')
-    process.exit(1)
+    throw new ExpectedError('missing mandatory projectFolderPath...')
   }
 
   const packageJsonPath = path.join(projectFolderPath, 'package.json')
   if (!existsSync(packageJsonPath)) {
-    console.error(`missing mandatory ${packageJsonPath}...`)
-    process.exit(1)
+    throw new ExpectedError(`missing mandatory ${packageJsonPath}...`)
   }
 
   const context = {
@@ -1136,6 +1143,31 @@ export const computeContext = ({
       )
     }
   }
+
+  // The `website-api-review` skill is generated only for the µOS++
+  // projects with a website and Doxygen, and for the TypeScript xpack
+  // projects with a website; the generator and the templates use this
+  // flag, so that they agree.
+  context.hasWebsiteApiReview =
+    context.hasFolderWebsitePackage &&
+    (context.githubProjectOrganization === 'micro-os-plus'
+      ? context.topConfig.useDoxygen === true
+      : context.topConfig.isTypescript === true)
+
+  // The folder of the Doxygen configuration: `website/doxygen` by
+  // default, `doxygen` for the projects without a website that keep it
+  // at the top (the IIIe RTOS).
+  const doxygenConfigNames = ['config.doxyfile', 'config-common.doxyfile']
+  const hasDoxyfileIn = (folder) =>
+    doxygenConfigNames.some((name) =>
+      existsSync(path.join(projectFolderPath, folder, name))
+    )
+  context.doxygenFolder =
+    !hasDoxyfileIn('website/doxygen') && hasDoxyfileIn('doxygen')
+      ? 'doxygen'
+      : 'website/doxygen'
+  context.hasDoxygenConfig =
+    context.topConfig.useDoxygen === true || hasDoxyfileIn(context.doxygenFolder)
 
   console.log()
   console.log('"context": ')
@@ -1405,7 +1437,7 @@ export const importReleases = (projectFolderPath, scriptFolderPath) => {
   for (const file of blogFiles) {
     const content = readFileSync(path.join(blogFolderPath, file), 'utf8')
     if (content.includes('{{') || content.includes('{%')) {
-      process.exit(1)
+      throw new ExpectedError(`${file} contains Liquid markers`)
     }
   }
 

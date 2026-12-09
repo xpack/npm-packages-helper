@@ -516,9 +516,18 @@ Booleans (`true`/`false`):
 - `hasFolderWebsitePackage`
 - `hasFolderBuildAssetsPackage`
 - `hasFolderTestsPackage`
+- `hasFolderSrc`
+- `hasFolderInclude`
+- `hasDoxygenConfig` (`useDoxygen`, or a `config.doxyfile` or
+  `config-common.doxyfile` in `doxygenFolder`)
+- `hasWebsiteApiReview` (a website, and Doxygen for µOS++ or TypeScript
+  for xPack; without it, the `website-api-review` skill is not generated
+  and not named)
 - `hasXcdlPackage` (an `xcdl-package.jsonc` or `xcdl-package.json` in
   the top folder; without it, the `xcdl` skill, the `xcdl-export`
   script, its templates, and its action are not generated)
+- `hasXcdlTests` (a `tests/scripts/xcdl-export.mjs`; without it, the
+  `xcdl` skill does not describe `xcdl-test.jsonc` and the tests exporter)
 - `hasBranchMaster`
 - `hasBranchDevelopment`
 - `hasBranchXpackDevelopment`
@@ -529,6 +538,8 @@ Booleans (`true`/`false`):
 
 Miscellaneous
 
+- `doxygenFolder` (`website/doxygen`, or `doxygen` when only that folder
+  has the Doxygen configuration)
 - `branchWebsite`
 - `branchWebpreview`
 - `releaseDate`

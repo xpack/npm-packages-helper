@@ -37,6 +37,7 @@ import {
   checkIfShouldIgnorePath,
   prepareToPaths,
   computeContext,
+  ExpectedError,
   substitute,
   processFile,
 } from './scripts-helper.mjs'
@@ -69,8 +70,7 @@ const removeCommonFolder = (relativeFolderPath, projectFolderPath, options) => {
   const fromRelativeFolderPath = relativeFolderPath.replace(/^\.\//, '')
   const fromAbsoluteFolderPath = path.join(templatesFolderPath, 'common', fromRelativeFolderPath)
   if (!statSync(fromAbsoluteFolderPath).isDirectory()) {
-    console.log(`${fromRelativeFolderPath} not a folder`)
-    process.exit(1)
+    throw new ExpectedError(`${fromRelativeFolderPath} not a folder`)
   }
 
   // Note: unlike prepareToPaths(), _micro-os-plus is intentionally not
@@ -468,11 +468,11 @@ const processTemplateItem = (relativeFilePath, projectFolderPath, params) => {
     skipFolderPrefixes.push('.github/skills/xcdl/')
   }
 
-  if (options.isMicroOsPlus) {
+  if (options.isMicroOsPlus || options.isMicroOsPlusIII) {
     // The `doxygen-review` skill is kept, since its rules apply to the
     // comments of every µOS++ project; only its Doxygen runs depend on
     // `useDoxygen`, inside the template.
-    if (!context.topConfig.useDoxygen) {
+    if (!context.hasWebsiteApiReview) {
       skipFolderPrefixes.push('.github/skills/website-api-review/')
     }
   }
@@ -516,144 +516,167 @@ const processTemplateItem = (relativeFilePath, projectFolderPath, params) => {
 // ============================================================================
 // main()
 
-debugger
+const main = () => {
+  debugger
 
-const argv = process.argv.slice(2)
+  const argv = process.argv.slice(2)
 
-// Parse --init, --dry-run, --xpack, --xpack-dev-tools, --micro-os-plus.
-const options = parseOptions(argv)
+  // Parse --init, --dry-run, --xpack, --xpack-dev-tools, --micro-os-plus.
+  const options = parseOptions(argv)
 
-if (!options.isXpack && !options.isXpackDevTools && !options.isMicroOsPlus && !options.isMicroOsPlusIII) {
-  console.log('Unsupported configuration...')
-  process.exit(1)
-}
+  if (!options.isXpack && !options.isXpackDevTools && !options.isMicroOsPlus && !options.isMicroOsPlusIII) {
+    console.log('Unsupported configuration...')
+    return 1
+  }
 
-// The script is invoked via the following top npm script:
-// "generate-top-commons": "node node_modules/@xpack/npm-packages-helper/maintenance/scripts/generate-top-commons.mjs"
-const projectFolderPath = path.dirname(
-  path.dirname(path.dirname(path.dirname(path.dirname(scriptFolderPath)))),
-)
-// console.log('projectFolderPath:', projectFolderPath)
-let templatesRelativeFolderPath = templatesFolderPath.startsWith(`${projectFolderPath}/`)
-  ? templatesFolderPath.slice(projectFolderPath.length + 1)
-  : templatesFolderPath
-templatesRelativeFolderPath = templatesRelativeFolderPath.replace(
-  /^.*?node_modules\/@xpack\//,
-  '',
-)
-templatesRelativeFolderPath = templatesRelativeFolderPath.replace(
-  /^.*?node_modules\/@micro-os-plus\//,
-  '',
-)
-// console.log('templatesRelativeFolderPath:', templatesRelativeFolderPath)
+  // The script is invoked via the following top npm script:
+  // "generate-top-commons": "node node_modules/@xpack/npm-packages-helper/maintenance/scripts/generate-top-commons.mjs"
+  const projectFolderPath = path.dirname(
+    path.dirname(path.dirname(path.dirname(path.dirname(scriptFolderPath)))),
+  )
+  // console.log('projectFolderPath:', projectFolderPath)
+  let templatesRelativeFolderPath = templatesFolderPath.startsWith(`${projectFolderPath}/`)
+    ? templatesFolderPath.slice(projectFolderPath.length + 1)
+    : templatesFolderPath
+  templatesRelativeFolderPath = templatesRelativeFolderPath.replace(
+    /^.*?node_modules\/@xpack\//,
+    '',
+  )
+  templatesRelativeFolderPath = templatesRelativeFolderPath.replace(
+    /^.*?node_modules\/@micro-os-plus\//,
+    '',
+  )
+  // console.log('templatesRelativeFolderPath:', templatesRelativeFolderPath)
 
-// ----------------------------------------------------------------------------
+  // ----------------------------------------------------------------------------
 
-// Process package.json files and leave results in the context object.
-const context = computeContext({ projectFolderPath, options })
+  // Process package.json files and leave results in the context object.
+  const context = computeContext({ projectFolderPath, options })
 
-// ----------------------------------------------------------------------------
+  // ----------------------------------------------------------------------------
 
-if (options.doDryRun) {
-  console.log()
-  console.log('Dry run!')
-}
+  if (options.doDryRun) {
+    console.log()
+    console.log('Dry run!')
+  }
 
-// ----------------------------------------------------------------------------
+  // ----------------------------------------------------------------------------
 
-if (options.doInit) {
-  // The root is the common folder, as in the normal processing, so that
-  // the templates can include each other with paths like
-  // `_micro-os-plus/package-merge-liquid.json`.
-  let categoryFolderName
-  if (options.isMicroOsPlus) {
-    categoryFolderName = '_micro-os-plus'
-  } else if (options.isMicroOsPlusIII) {
-    categoryFolderName = '_micro-os-plus-iii'
-  } else if (options.isXpack) {
-    categoryFolderName = '_xpack'
+  if (options.doInit) {
+    // The root is the common folder, as in the normal processing, so that
+    // the templates can include each other with paths like
+    // `_micro-os-plus/package-merge-liquid.json`.
+    let categoryFolderName
+    if (options.isMicroOsPlus) {
+      categoryFolderName = '_micro-os-plus'
+    } else if (options.isMicroOsPlusIII) {
+      categoryFolderName = '_micro-os-plus-iii'
+    } else if (options.isXpack) {
+      categoryFolderName = '_xpack'
+    } else {
+      throw new ExpectedError('--init not implemented yet')
+    }
+
+    // Destructive, it does not merge.
+    substitute({
+      context,
+      fromAbsoluteFolderPath: path.join(templatesFolderPath, 'common'),
+      fromRelativeFilePath: `${categoryFolderName}/package-merge-liquid.json`,
+      toAbsoluteFilePath: path.join(projectFolderPath, 'package.json'),
+      substitutionPrefix: '',
+      doDryRun: options.doDryRun,
+    })
   } else {
-    console.log('--init not implemented yet')
-    process.exit(1)
+    console.log()
+    console.log(`Processing template from ${templatesFolderPath}...`)
+
+    console.log()
+    console.log('Common files, cleanups...')
+
+    const commonFolderPath = path.join(templatesFolderPath, 'common')
+
+    // Preliminary pass to remove _common folders. It might not be used:
+    // the templates have no `_common` folder at present.
+    const commonDirs = globSync('**/_common', { cwd: commonFolderPath, dot: true })
+      .filter((entry) => statSync(path.join(commonFolderPath, entry)).isDirectory())
+      .sort()
+
+    for (const relativeFolderPath of commonDirs) {
+      removeCommonFolder(`./${relativeFolderPath}`, projectFolderPath, options)
+    }
+
+    console.log()
+    console.log('Common files, overridden...')
+
+    const commonSubstitutionPrefix = `${templatesRelativeFolderPath}/common`
+
+    // Main pass to copy/generate common files. The links to folders are
+    // followed, so that a category folder can be a link to another one
+    // (`.github/skills/_micro-os-plus-iii` and
+    // `.github/workflows/_micro-os-plus-iii` link to `_micro-os-plus`);
+    // without `follow`, the link is listed as a single file.
+    const commonFiles = globSync('**/*', {
+      cwd: commonFolderPath,
+      dot: true,
+      nodir: true,
+      follow: true,
+    }).sort()
+
+    for (const relativeFilePath of commonFiles) {
+      processTemplateItem(`./${relativeFilePath}`, projectFolderPath, {
+        context,
+        options,
+        doForce: true,
+        fromAbsoluteFolderPath: commonFolderPath,
+        substitutionPrefix: commonSubstitutionPrefix,
+      })
+    }
+
+    console.log()
+    console.log('First time proposals...')
+    console.log();
+
+    const firstTimeFolderPath = path.join(templatesFolderPath, 'first-time')
+    const firstTimeSubstitutionPrefix = `${templatesRelativeFolderPath}/first-time`
+
+    const firstTimeFiles = existsSync(firstTimeFolderPath)
+      ? globSync('**/*', { cwd: firstTimeFolderPath, dot: true, nodir: true }).sort()
+      : []
+
+    for (const relativeFilePath of firstTimeFiles) {
+      processTemplateItem(`./${relativeFilePath}`, projectFolderPath, {
+        context,
+        options,
+        doForce: false,
+        fromAbsoluteFolderPath: firstTimeFolderPath,
+        substitutionPrefix: firstTimeSubstitutionPrefix,
+      })
+    }
+
+    console.log()
+    console.log('Links...')
+
+    linkSkills(projectFolderPath, options)
   }
 
-  // Destructive, it does not merge.
-  substitute({
-    context,
-    fromAbsoluteFolderPath: path.join(templatesFolderPath, 'common'),
-    fromRelativeFilePath: `${categoryFolderName}/package-merge-liquid.json`,
-    toAbsoluteFilePath: path.join(projectFolderPath, 'package.json'),
-    substitutionPrefix: '',
-    doDryRun: options.doDryRun,
-  })
-} else {
   console.log()
-  console.log(`Processing template from ${templatesFolderPath}...`)
+  console.log(`'${scriptName} ${argv.join(' ')}' done`)
 
-  console.log()
-  console.log('Common files, cleanups...')
-
-  const commonFolderPath = path.join(templatesFolderPath, 'common')
-
-  // Preliminary pass to remove _common folders.
-  const commonDirs = globSync('**/_common', { cwd: commonFolderPath, dot: true })
-    .filter((entry) => statSync(path.join(commonFolderPath, entry)).isDirectory())
-    .sort()
-
-  for (const relativeFolderPath of commonDirs) {
-    removeCommonFolder(`./${relativeFolderPath}`, projectFolderPath, options)
-  }
-
-  console.log()
-  console.log('Common files, overridden...')
-
-  const commonSubstitutionPrefix = `${templatesRelativeFolderPath}/common`
-
-  // Main pass to copy/generate common files.
-  const commonFiles = globSync('**/*', { cwd: commonFolderPath, dot: true, nodir: true }).sort()
-
-  for (const relativeFilePath of commonFiles) {
-    processTemplateItem(`./${relativeFilePath}`, projectFolderPath, {
-      context,
-      options,
-      doForce: true,
-      fromAbsoluteFolderPath: commonFolderPath,
-      substitutionPrefix: commonSubstitutionPrefix,
-    })
-  }
-
-  console.log()
-  console.log('First time proposals...')
-  console.log();
-
-  const firstTimeFolderPath = path.join(templatesFolderPath, 'first-time')
-  const firstTimeSubstitutionPrefix = `${templatesRelativeFolderPath}/first-time`
-
-  const firstTimeFiles = existsSync(firstTimeFolderPath)
-    ? globSync('**/*', { cwd: firstTimeFolderPath, dot: true, nodir: true }).sort()
-    : []
-
-  for (const relativeFilePath of firstTimeFiles) {
-    processTemplateItem(`./${relativeFilePath}`, projectFolderPath, {
-      context,
-      options,
-      doForce: false,
-      fromAbsoluteFolderPath: firstTimeFolderPath,
-      substitutionPrefix: firstTimeSubstitutionPrefix,
-    })
-  }
-
-  console.log()
-  console.log('Links...')
-
-  linkSkills(projectFolderPath, options)
+  return 0
 }
 
 // ----------------------------------------------------------------------------
 
-console.log()
-console.log(`'${scriptName} ${argv.join(' ')}' done`)
-
-process.exit(0)
+try {
+  process.exitCode = main()
+} catch (err) {
+  if (err instanceof ExpectedError) {
+    console.error(err.message)
+    process.exitCode = 1
+  } else {
+    console.error(err.stderr?.trim() || err.message || err)
+    process.exitCode = 2
+  }
+}
 
 // ----------------------------------------------------------------------------

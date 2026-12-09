@@ -49,7 +49,11 @@ for all of them.
   project, grouped by the kind of project: the files at the root of the
   folder are for all projects, `_xpack`, `_xpack-dev-tools`,
   `_micro-os-plus`, and `_micro-os-plus-iii` hold the files specific to
-  one kind of project
+  one kind of project; `.github/skills/_micro-os-plus-iii` and
+  `.github/workflows/_micro-os-plus-iii` are links to the
+  `_micro-os-plus` folders beside them, so the µOS++ skills and
+  workflows are written once, with `isMicroOsPlusIII` for the
+  differences of IIIe (the generator follows the links to folders)
 - `/templates/first-time`: the templates used only once, when a project
   is initialised; the files created from them are owned by the project
   and are never regenerated (for example `.claude/project.md`)
