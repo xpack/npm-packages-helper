@@ -269,6 +269,6 @@ Summarise for the user:
 - the inaccurate descriptions that were corrected, grouped by kind, with
   the files involved;
 - the code defects noticed but not fixed;
-- anything left unchanged, and why (for example generated documentation
+- anything left unchanged, and why{% if doxygenFolder == 'website/doxygen' %} (for example generated documentation
   under `website/` that is updated only when the documentation is
-  rebuilt).
+  rebuilt){% endif %}.
