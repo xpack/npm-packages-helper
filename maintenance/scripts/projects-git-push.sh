@@ -72,7 +72,7 @@ function custom_action()
 # -----------------------------------------------------------------------------
 
 # Runs as
-# .../xpack.github/packages/npm-packages-helper.git/maintenance/scripts/projects-commit-and-push-top-commons.sh
+# .../xpack.github/packages/npm-packages-helper.git/maintenance/scripts/projects-git-push.sh
 
 my_projects_folder_path="$(dirname $(dirname $(dirname $(dirname "${script_folder_path}"))))"
 

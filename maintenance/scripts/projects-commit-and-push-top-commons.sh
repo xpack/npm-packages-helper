@@ -131,8 +131,8 @@ function commit_and_push()
       run_verbose git add scripts
     fi
 
-    run_verbose git commit -m "re-generate top commons" || true
-    # run_verbose git commit -m "re-generate descriptive & permalink names" || true
+    run_verbose git commit -m "regenerate top commons" || true
+    # run_verbose git commit -m "regenerate descriptive & permalink names" || true
 
     if [ "${do_push}" == "true" ]
     then
