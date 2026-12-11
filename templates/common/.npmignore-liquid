@@ -53,6 +53,9 @@ tests/
 # VS Code
 .vscode/
 
+# Eclipse
+.settings/
+
 # CI
 .travis.yml
 .appveyor.yml
@@ -106,6 +109,11 @@ eslint.config.js
 **/CODE-REVIEW.md
 **/CLAUDE.md
 .claude/
+
+{%- if packageScopedName == '@micro-os-plus/micro-os-plus-iii' %}
+
+doxygen/
+{%- endif %}
 
 {%- if packageScopedName == '@xpack-3rd-party/arm-cmsis-core' %}
 
