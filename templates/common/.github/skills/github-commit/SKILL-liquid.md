@@ -148,9 +148,8 @@ in lower case.
   `regenerate top commons`, `regenerate website commons`,
   `regenerate tests commons`, `dist update`, or `package.json update`.
   These are fixed strings, and the last two are exceptions to the
-  imperative mood required above; the older commits spell
-  `re-generate` with a hyphen, which is not corrected. The release
-  commits use the subjects of "Release Commits".
+  imperative mood required above. The release commits use the
+  subjects of "Release Commits".
 
 ### Body
 
