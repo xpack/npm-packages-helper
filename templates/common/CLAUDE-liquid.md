@@ -21,6 +21,9 @@ the xPack Reproducible Build Framework.
 the xPack Binary Development Tools.
 {%- elsif githubProjectOrganization == 'micro-os-plus' %}
 µOS++.
+{%- elsif githubProjectOrganization == 'xpack-3rd-party' %}
+the xPack Reproducible Build Framework; it republishes third-party
+content as an xPack.
 {%- endif %}
 
 ## General
@@ -265,6 +268,14 @@ Keep in step with "Tests" in .github/skills/project-defaults-liquid.md.
 {%- if githubProjectOrganization != 'xpack-dev-tools' %}
 
 ## Reviews
+{%- if githubProjectOrganization == 'xpack-3rd-party' %}
+
+The content of this project is third-party, and is not maintained here.
+Code reviews, consistency checks, design reviews, and Doxygen reviews
+normally make no sense for it; do not run or propose them. When the
+user asks for one, say so, and proceed only after the user confirms,
+limited to the files added by the xPack.
+{%- endif %}
 
 When asked for one of the following reviews, follow the separate
 instructions of the corresponding skill:

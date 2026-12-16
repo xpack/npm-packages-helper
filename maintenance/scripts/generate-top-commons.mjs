@@ -489,6 +489,16 @@ const processTemplateItem = (relativeFilePath, projectFolderPath, params) => {
     )
   }
 
+  if (context.githubProjectOrganization === 'xpack-3rd-party') {
+    // The content is third-party, so there is no code of our own for the
+    // code, design, and Doxygen reviews.
+    skipFolderPrefixes.push(
+      '.github/skills/code-review/',
+      '.github/skills/design-review/',
+      '.github/skills/doxygen-review/',
+    )
+  }
+
   if (skipFolderPrefixes.some((prefix) => toRelativeFilePath.startsWith(prefix))) {
     console.log(`skipped: ${toRelativeFilePath}`)
     return

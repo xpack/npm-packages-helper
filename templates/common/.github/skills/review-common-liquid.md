@@ -9,7 +9,9 @@ see .github/skills/README.md.
 
 This file is read by the review skills:
 
+{% if githubProjectOrganization != 'xpack-3rd-party' -%}
 - `code-review`;
+{% endif -%}
 - `consistency-check`;
 {%- if githubProjectOrganization == 'micro-os-plus' or topConfig.isTypescript %}
 - `design-review`;
@@ -161,7 +163,9 @@ shorter form.
 
 | Skill                | Report file                                   |
 | -------------------- | --------------------------------------------- |
+{%- if githubProjectOrganization != 'xpack-3rd-party' %}
 | `code-review`        | `maintenance/docs/CODE-REVIEW-<n>.md`         |
+{%- endif %}
 | `consistency-check`  | `maintenance/docs/CONSISTENCY-CHECK-<n>.md`   |
 {%- if githubProjectOrganization == 'micro-os-plus' or topConfig.isTypescript %}
 | `design-review`      | `maintenance/docs/DESIGN-REVIEW-<n>.md`       |
