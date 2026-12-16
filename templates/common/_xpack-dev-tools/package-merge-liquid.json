@@ -37,7 +37,7 @@
     "email": "ilg@livius.net",
     "url": "https://github.com/ilg-ul"
   },
-  "license": "MIT",
+  "license": "{{packageLicense}}",
   {%- if isXpack %}
   "xpack": {
     "minimumXpmRequired": "0.20.5",

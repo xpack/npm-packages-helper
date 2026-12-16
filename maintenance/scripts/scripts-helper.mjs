@@ -88,6 +88,29 @@ const deepMerge = (target, source) => {
 }
 
 // ----------------------------------------------------------------------------
+// Preserving the metadata of the top package.json.
+
+// The properties that describe the project and that the template cannot
+// recreate.
+const preservedProperties = ['keywords', 'contributors', 'funding']
+
+// Returns `target` (rendered from the template) completed with the
+// metadata of `source` (the previous package.json): the preserved
+// properties, and the `repository` properties that the template does not
+// set (for example `upstreamUrl`).
+export const preservePackageMetadata = ({ source, target }) => {
+  for (const key of preservedProperties) {
+    if (key in source) {
+      target[key] = source[key]
+    }
+  }
+  if (typeof source.repository === 'object') {
+    target.repository = { ...source.repository, ...target.repository }
+  }
+  return target
+}
+
+// ----------------------------------------------------------------------------
 // Cleaning the top package.json.
 
 // Empties, in the top package.json, the properties that the template
@@ -413,6 +436,9 @@ const processTopPackageJson = (context, packageJson) => {
   context.packageVersion = packageJson.version ?? ''
   context.packageType = packageJson.type ?? ''
   context.packageDescription = packageJson.description ?? ''
+
+  // Third-party packages declare the licence of the upstream content.
+  context.packageLicense = packageJson.license ?? 'MIT'
 
   // Remove the `pre` used during development.
   context.releaseVersion = context.packageVersion.replace(/[.-]pre.*/, '')

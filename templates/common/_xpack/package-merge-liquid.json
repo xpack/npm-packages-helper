@@ -110,7 +110,7 @@
     "email": "ilg@livius.net",
     "url": "https://github.com/ilg-ul"
   },
-  "license": "MIT",
+  "license": "{{packageLicense}}",
   "bugs": {
     "url": "https://github.com/{{githubProjectOrganization}}/{{githubProjectName}}/issues"
   },

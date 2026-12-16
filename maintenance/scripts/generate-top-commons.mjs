@@ -29,6 +29,7 @@ import {
   statSync,
   symlinkSync,
   unlinkSync,
+  writeFileSync,
 } from 'fs'
 import path from 'path'
 import { globSync } from 'glob'
@@ -41,6 +42,7 @@ import {
   substitute,
   processFile,
   cleanPackageJson,
+  preservePackageMetadata,
 } from './scripts-helper.mjs'
 
 // ----------------------------------------------------------------------------
@@ -580,15 +582,25 @@ const main = () => {
       throw new ExpectedError('--init not implemented yet')
     }
 
-    // Destructive, it does not merge.
+    // Destructive, it does not merge; only the metadata is preserved.
+    const packageJsonPath = path.join(projectFolderPath, 'package.json')
+    const previous = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
     substitute({
       context,
       fromAbsoluteFolderPath: path.join(templatesFolderPath, 'common'),
       fromRelativeFilePath: `${categoryFolderName}/package-merge-liquid.json`,
-      toAbsoluteFilePath: path.join(projectFolderPath, 'package.json'),
+      toAbsoluteFilePath: packageJsonPath,
       substitutionPrefix: '',
       doDryRun: options.doDryRun,
     })
+    if (!options.doDryRun) {
+      const rendered = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
+      const merged = preservePackageMetadata({
+        source: previous,
+        target: rendered,
+      })
+      writeFileSync(packageJsonPath, `${JSON.stringify(merged, undefined, 2)}\n`)
+    }
   } else {
     console.log()
     console.log(`Processing template from ${templatesFolderPath}...`)
