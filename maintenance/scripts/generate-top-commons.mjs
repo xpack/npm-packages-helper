@@ -40,6 +40,7 @@ import {
   ExpectedError,
   substitute,
   processFile,
+  cleanPackageJson,
 } from './scripts-helper.mjs'
 
 // ----------------------------------------------------------------------------
@@ -384,14 +385,6 @@ const processTemplateItem = (relativeFilePath, projectFolderPath, params) => {
     )
   }
 
-  if (!context.hasXcdlPackage) {
-    skipPages.push(
-      'maintenance/scripts/templates/CMakeLists-liquid.txt',
-      'maintenance/scripts/templates/meson-liquid.build',
-      'maintenance/scripts/xcdl-export.mjs',
-    )
-  }
-
   if (!context.hasFolderBuildAssetsPackage) {
     skipPages.push('build-assets/package.json')
   }
@@ -531,7 +524,7 @@ const main = () => {
 
   const argv = process.argv.slice(2)
 
-  // Parse --init, --dry-run, --xpack, --xpack-dev-tools, --micro-os-plus.
+  // Parse --init, --dry-run, --clean, --quiet, --xpack, --xpack-dev-tools, --micro-os-plus.
   const options = parseOptions(argv)
 
   if (!options.isXpack && !options.isXpackDevTools && !options.isMicroOsPlus && !options.isMicroOsPlusIII) {
@@ -599,6 +592,12 @@ const main = () => {
   } else {
     console.log()
     console.log(`Processing template from ${templatesFolderPath}...`)
+
+    if (options.doClean) {
+      console.log()
+      console.log('Cleaning the top package.json...')
+      cleanPackageJson({ projectFolderPath, doDryRun: options.doDryRun })
+    }
 
     console.log()
     console.log('Common files, cleanups...')

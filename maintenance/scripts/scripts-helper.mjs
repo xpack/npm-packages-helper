@@ -88,9 +88,84 @@ const deepMerge = (target, source) => {
 }
 
 // ----------------------------------------------------------------------------
+// Cleaning the top package.json.
+
+// Empties, in the top package.json, the properties that the template
+// (package-merge-liquid.json) recreates, so that the stale content, which
+// the deep merge would otherwise keep, disappears: `dependencies`,
+// `devDependencies`, the `scripts` except `generate-top-commons` (the one
+// that is running), `xpack.devDependencies`, `xpack.actions`, and the
+// `$dependenciesUrls` entries (top level and `xpack`) with no matching
+// dependency. The properties themselves are kept, as empty objects (so
+// that their position in the file is preserved); the properties that the
+// template does not set (for example `xpack.dependencies` and
+// `xpack.properties`) are not touched. The new content is added by the
+// merge that follows; the order of the new properties can be restored with
+// the reorder-package-json skill.
+export const cleanPackageJson = ({ projectFolderPath, doDryRun }) => {
+  const packageJsonPath = path.join(projectFolderPath, 'package.json')
+  const json = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
+  const removed = []
+
+  const isPlainObject = (value) =>
+    value !== null && typeof value === 'object' && !Array.isArray(value)
+
+  // Removes the entries of the object property for which `keep(key)` is
+  // false, and records them; `prefix` is '' for the top level, or
+  // 'xpack.' for the xpack object. Absent or non-object properties are
+  // left alone.
+  const clearEntries = (object, prefix, name, keep = () => false) => {
+    const target = object[name]
+    if (!isPlainObject(target)) {
+      return
+    }
+    for (const key of Object.keys(target)) {
+      if (!keep(key)) {
+        delete target[key]
+        removed.push(`${prefix}${name}.${key}`)
+      }
+    }
+  }
+
+  clearEntries(json, '', 'dependencies')
+  clearEntries(json, '', 'devDependencies')
+  // The dependencies are cleared, so all the URLs are stale.
+  clearEntries(json, '', '$dependenciesUrls')
+  clearEntries(json, '', 'scripts', (key) => key === 'generate-top-commons')
+
+  if (isPlainObject(json.xpack)) {
+    clearEntries(json.xpack, 'xpack.', 'devDependencies')
+    clearEntries(json.xpack, 'xpack.', 'actions')
+    const dependencies = json.xpack.dependencies ?? {}
+    clearEntries(
+      json.xpack,
+      'xpack.',
+      '$dependenciesUrls',
+      (key) => key in dependencies
+    )
+  }
+
+  if (removed.length === 0) {
+    console.log('package.json is already clean')
+    return
+  }
+
+  console.log(`package.json, removed: ${removed.join(', ')}`)
+
+  if (doDryRun) {
+    return
+  }
+
+  const mode = statSync(packageJsonPath).mode
+  chmodSync(packageJsonPath, mode | constants.S_IWUSR)
+  writeFileSync(packageJsonPath, `${JSON.stringify(json, undefined, 2)}\n`)
+  chmodSync(packageJsonPath, mode)
+}
+
+// ----------------------------------------------------------------------------
 // Command line options.
 
-// Parses --init, --dry-run, --push, --restart, --xpack, --xpack-dev-tools
+// Parses --init, --dry-run, --clean, --quiet, --push, --restart, --xpack, --xpack-dev-tools
 // --micro-os-plus and --micro-os-plus-iii, and returns an options object
 // (replacing the bash
 // `parse_options()` helper, which left the same values as exported
@@ -104,6 +179,8 @@ export const parseOptions = (argv) => {
   const options = {
     doInit: false,
     doDryRun: false,
+    doClean: false,
+    doQuiet: false,
     isXpack: false,
     isXpackDevTools: false,
     isMicroOsPlus: false,
@@ -121,6 +198,12 @@ export const parseOptions = (argv) => {
         break
       case '--dry-run':
         options.doDryRun = true
+        break
+      case '--clean':
+        options.doClean = true
+        break
+      case '--quiet':
+        options.doQuiet = true
         break
       case '--push':
         options.doPush = true
@@ -1169,9 +1252,11 @@ export const computeContext = ({
   context.hasDoxygenConfig =
     context.topConfig.useDoxygen === true || hasDoxyfileIn(context.doxygenFolder)
 
-  console.log()
-  console.log('"context": ')
-  console.log(JSON.stringify(context, undefined, 2))
+  if (!options?.doQuiet) {
+    console.log()
+    console.log('"context": ')
+    console.log(JSON.stringify(context, undefined, 2))
+  }
 
   return context
 }

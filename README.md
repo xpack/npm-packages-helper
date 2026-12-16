@@ -18,6 +18,35 @@ https://github.com/xpack/npm-packages-helper.git \
 git -C ~/Work/xpack/npm-packages-helper.git pull
 ```
 
+## Properties order
+
+The recommended order of properties in `package.json`:
+
+- name
+- version
+- description
+- keywords
+- license
+- author
+- contributors
+- repository
+- homepage
+- homepagePreview
+- bugs
+- $dependenciesUrls
+- dependencies
+- devDependencies
+- scripts
+- xpack
+  - minimumXpmRequired
+  - $dependenciesUrls
+  - dependencies
+  - devDependencies
+  - properties
+  - actions
+  - buildConfigurations
+- engines
+
 ## Add to xPack Node.js library & CLI projects
 
 ```sh
@@ -27,23 +56,6 @@ npm install del-cli json liquidjs --save-dev
 npm link @xpack/npm-packages-helper
 ```
 
-Properties order:
-
-- name
-- version
-- description
-- keywords
-- license
-- author
-- repository
-- homepage
-- bugs
-- $dependenciesUrls
-- dependencies
-- devDependencies
-- scripts
-- xpack
-- engines
 
 ```json
   "scripts": {
@@ -74,7 +86,15 @@ npm link @xpack/npm-packages-helper
 
 ```json
   "scripts": {
-    "generate-top-commons-init": "bash node_modules/@xpack/npm-packages-helper/maintenance/scripts/generate-top-commons.sh --init --micro-os-plus"
+    "generate-top-commons-init": "node node_modules/@xpack/npm-packages-helper/maintenance/scripts/generate-top-commons.mjs --init --micro-os-plus"
+  }
+```
+
+or:
+
+```json
+  "scripts": {
+    "generate-top-commons-init": "node node_modules/@xpack/npm-packages-helper/maintenance/scripts/generate-top-commons.mjs --init --micro-os-plus-iii"
   }
 ```
 
