@@ -110,7 +110,7 @@ eslint.config.js
 **/CLAUDE.md
 .claude/
 
-{%- if packageScopedName == '@micro-os-plus/micro-os-plus-iii' %}
+{%- if packageScopedName == '@micro-os-plus/micro-os-plus-iii-rtos' %}
 
 doxygen/
 {%- endif %}
