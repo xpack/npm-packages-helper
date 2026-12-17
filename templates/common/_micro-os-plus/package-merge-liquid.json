@@ -63,7 +63,7 @@
     "generate-top-commons-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-npm-script=generate-top-commons -- npm run generate-top-commons -- --quiet",
     "generate-tests-commons-submodules": "node maintenance/scripts/foreach-submodule.mjs -C tests --has-npm-script=generate-tests-commons -- npm run generate-tests-commons -- --quiet",
 {%- endif %}
-    "deep-clean": "del-cli node_modules package-lock.json *.tgz",
+    "npm-deep-clean": "del-cli node_modules package-lock.json *.tgz",
     "postversion": "git push origin --all && git push origin --tags"
   },
 {%- if isXpack or isMicroOsPlus or isMicroOsPlusIII %}
@@ -73,6 +73,7 @@
       "@xpack-dev-tools/clang": "21.1.8-1.1"
     },
     "actions": {
+      "xpm-deep-clean": "del-cli xpacks",
       "xpm-install": "xpm install",
       "xpm-link": "xpm link",
 {%- if topConfig.isSuite %}
