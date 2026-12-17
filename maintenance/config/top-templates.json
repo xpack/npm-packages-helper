@@ -1,7 +1,7 @@
 {
-  "descriptiveName": "µTest++ Testing Framework",
-  "permalinkName": "micro-test-plus",
-  "preferredName": "µTest++ Testing Framework",
+  "descriptiveName": "xPack npm Packages Helper",
+  "permalinkName": "npm-packages-helper",
+  "preferredName": "xPack npm Packages Helper",
   "githubActionsNodeVersions": [
     "24"
   ],
