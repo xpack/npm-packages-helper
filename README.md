@@ -509,6 +509,8 @@ Booleans (`true`/`false`):
 - `hasTriggerPublishPreview`
 - `hasWebsite`
 - `isJavascript`
+- `isThirdParty`: the project packages a third party library; its change
+  log is `CHANGELOG-XPACK.md`, not `CHANGELOG.md`; false by default
 - `isOrganisationWeb`
 - `isTypescript`
 - `isWebDeployOnly`

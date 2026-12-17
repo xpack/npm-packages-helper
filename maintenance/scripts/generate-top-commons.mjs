@@ -501,6 +501,9 @@ const processTemplateItem = (relativeFilePath, projectFolderPath, params) => {
 
   // --------------------------------------------------------------------
 
+  // Third party projects keep their change log in CHANGELOG-XPACK.md.
+  skipPages.push(context.topConfig.isThirdParty ? 'CHANGELOG.md' : 'CHANGELOG-XPACK.md')
+
   if (skipPages.includes(toRelativeFilePath)) {
     console.log(`skipped: ${toRelativeFilePath}`)
     return

@@ -154,7 +154,7 @@ Stale or incorrect content in:
 - `CLAUDE.md`, `.github/copilot-instructions.md`, and the skills in
   `.github/skills/`.
 {%- if githubProjectOrganization != 'micro-os-plus' %}
-- `CHANGELOG.md` (releases and dates in order; hashes that exist; the
+- `{% if topConfig.isThirdParty %}CHANGELOG-XPACK.md{% else %}CHANGELOG.md{% endif %}` (releases and dates in order; hashes that exist; the
   `update-changelog` script and its documentation);
 - `package.json` metadata (`description`, `repository`, `bugs`,
   `homepage`, `keywords`, `author`);

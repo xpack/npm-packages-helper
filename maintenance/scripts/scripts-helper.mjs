@@ -566,6 +566,8 @@ export const topConfigProperties = {
     'isJavascript',
     'isOrganisationWeb',
     'isSuite',
+    // A third party library; its change log is CHANGELOG-XPACK.md.
+    'isThirdParty',
     'isTypescript',
     'isWebDeployOnly',
     'isWebPreview',

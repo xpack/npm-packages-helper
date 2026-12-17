@@ -58,7 +58,7 @@
 {%- endif %}
 
     "git-log": "git log --pretty='%cd * %h %s' --date=short",
-    "update-changelog": "node maintenance/scripts/update-changelog.mjs CHANGELOG.md",
+    "update-changelog": "node maintenance/scripts/update-changelog.mjs {% if topConfig.isThirdParty %}CHANGELOG-XPACK.md{% else %}CHANGELOG.md{% endif %}",
     "reorder-package-json": "node maintenance/scripts/reorder-package-json.mjs",
 
 {%- if isNpmPublished %}

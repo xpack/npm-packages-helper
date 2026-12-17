@@ -394,8 +394,13 @@ or propose to commit them, after each fix; the user decides when.
 {%- if githubProjectOrganization != 'micro-os-plus' %}
 
 ## CHANGELOG
+{%- if topConfig.isThirdParty %}
 
-`CHANGELOG.md` lists commits (`hash message`) under the date of the
+This is a third party project; its change log is `CHANGELOG-XPACK.md`,
+not `CHANGELOG.md`.
+{%- endif %}
+
+`{% if topConfig.isThirdParty %}CHANGELOG-XPACK.md{% else %}CHANGELOG.md{% endif %}` lists commits (`hash message`) under the date of the
 commit, in reverse chronological order, and a line such as `v1.0.0
 prepared` for a release; it is updated during release preparation, not
 in each commit. Do not edit it as part of an ordinary commit.
