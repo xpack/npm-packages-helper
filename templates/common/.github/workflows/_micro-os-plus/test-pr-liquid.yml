@@ -135,9 +135,9 @@ jobs:
 
       - name: {% raw %}Satisfy platforms dependencies on ${{ matrix.os }}{% endraw %}
         run: |
-          xpm run install-all{% if hasFolderTestsPackage %} -C tests{% endif %}
+          xpm run install-ci{% if hasFolderTestsPackage %} -C tests{% endif %}
 
       - name: {% raw %}Run platforms tests on ${{ matrix.os }}{% endraw %}
-        run: xpm run test-all{% if hasFolderTestsPackage %} -C tests{% endif %}
+        run: xpm run test-ci{% if hasFolderTestsPackage %} -C tests{% endif %}
         env:
           CI: true

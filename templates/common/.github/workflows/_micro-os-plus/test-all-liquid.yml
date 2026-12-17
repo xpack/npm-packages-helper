@@ -33,7 +33,7 @@ on:
 # Allow one concurrent run.
 # https://docs.github.com/en/actions/using-jobs/using-concurrency
 concurrency:
-  group: 'test-all'
+  group: 'tests-all-{% raw %}${{ github.ref_name }}{% endraw %}'
   # A new manual trigger cancels the older run.
   cancel-in-progress: true
 
@@ -64,9 +64,9 @@ jobs:
             'windows-2022'
           ]
         # https://nodejs.org/en - use LTS
-        node-version: ['24']
+        node-version: ['{{ topConfig.githubActionsNodeVersions | join: '\', \'' }}']
         # https://www.npmjs.com/package/xpm
-        xpm-version: ['0.23.2']
+        xpm-version: ['{{ topConfig.githubActionsXpmVersions | join: '\', \'' }}']
 
     steps:
       - name: Checkout
@@ -80,6 +80,7 @@ jobs:
         uses: actions/setup-node@v7.1.0
         with:
           node-version: {% raw %}${{ matrix.node-version }}{% endraw %}
+          cache: 'npm'
 
       - name: {% raw %}Install xpm@${{ matrix.xpm-version }} on ${{ matrix.os }}{% endraw %}
         run: npm install -g {% raw %}xpm@${{ matrix.xpm-version }}{% endraw %}
