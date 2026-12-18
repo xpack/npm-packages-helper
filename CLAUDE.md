@@ -62,9 +62,8 @@ for all of them.
   run it for several projects
 - `/maintenance/config/top-templates.json`: the properties of this
   project itself
-- `/maintenance/docs`: the developer notes
-- `/config.md`: notes with the configuration properties of the known
-  projects
+- `/maintenance/docs`: the developer notes, including `config.md`, with the
+  configuration properties of the known projects
 
 ## How the Templates Work
 
