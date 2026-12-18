@@ -66,7 +66,7 @@
     "npm-deep-clean": "del-cli node_modules package-lock.json *.tgz",
     "postversion": "git push origin --all && git push origin --tags"
   },
-{%- if isXpack or isMicroOsPlus or isMicroOsPlusIII %}
+{%- if isXpack or isMicroOsPlus or isMicroOsPlusIII %}{%- unless topConfig.isNpmOnly %}
   "xpack": {
     "minimumXpmRequired": "0.23.2",
     "devDependencies": {
@@ -90,7 +90,7 @@
       "jsonc-format-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=jsonc-format -- xpm run jsonc-format"{% endif %}
     }
   },
-{%- endif %}
+{%- endunless %}{%- endif %}
   "engines": {
     "node": ">=22.12"
   }

@@ -509,6 +509,9 @@ Booleans (`true`/`false`):
 - `hasTriggerPublishPreview`
 - `hasWebsite`
 - `isJavascript`
+- `isNpmOnly`: the package is used only through npm (for example a helper
+  linked in `node_modules`) and is never installed by xpm; the generated
+  `package.json` has no `xpack` section; false by default
 - `isThirdParty`: the project packages a third party library; its change
   log is `CHANGELOG-XPACK.md`, not `CHANGELOG.md`; false by default
 - `isOrganisationWeb`

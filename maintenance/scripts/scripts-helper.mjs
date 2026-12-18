@@ -564,6 +564,8 @@ export const topConfigProperties = {
     'hasTriggerPublishPreview',
     'hasWebsite',
     'isJavascript',
+    // Used only through npm, never installed by xpm; no xpack section.
+    'isNpmOnly',
     'isOrganisationWeb',
     'isSuite',
     // A third party library; its change log is CHANGELOG-XPACK.md.
