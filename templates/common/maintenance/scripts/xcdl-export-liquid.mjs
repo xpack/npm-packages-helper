@@ -396,7 +396,17 @@ const liquidSubstitute = (fromFilePath, toFilePath, context) => {
     templateContent,
     context
   )
-  fs.writeFileSync(toFilePath, renderedResult)
+
+  // The generated files are read-only, since they must not be edited by hand.
+  // The existing file cannot be overwritten, so write a new one and replace it.
+  const newFilePath = `${toFilePath}.new`
+  fs.rmSync(newFilePath, { force: true })
+  fs.writeFileSync(newFilePath, renderedResult)
+  const { S_IWUSR, S_IWGRP, S_IWOTH } = fs.constants
+  const mode = fs.statSync(newFilePath).mode
+  fs.chmodSync(newFilePath, mode & ~(S_IWUSR | S_IWGRP | S_IWOTH))
+  fs.rmSync(toFilePath, { force: true })
+  fs.renameSync(newFilePath, toFilePath)
 }
 
 // ----------------------------------------------------------------------------
