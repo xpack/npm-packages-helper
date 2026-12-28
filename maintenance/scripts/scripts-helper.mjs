@@ -1142,6 +1142,7 @@ const processTestsConfig = (context, testsFolderPath) => {
     useStaticLibrary: rawTestsConfig.useStaticLibrary === true,
     useObjectsLibrary: rawTestsConfig.useObjectsLibrary === true,
     platforms: rawTestsConfig.platforms ?? [],
+    devices: rawTestsConfig.devices ?? [],
     tests: rawTestsConfig.tests ?? [],
   }
 }
