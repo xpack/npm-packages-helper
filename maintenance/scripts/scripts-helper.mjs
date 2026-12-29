@@ -349,14 +349,6 @@ const inspectEnvironment = (context, projectFolderPath) => {
     (name) => existsSync(path.join(projectFolderPath, name))
   )
 
-  // The projects whose tests have their own `xcdl-export.mjs`, which
-  // generates the CMake and Meson files of the test programs from the
-  // `xcdl-test.jsonc` files (the IVe projects; in IIIe, the test sources
-  // are in a separate project).
-  context.hasXcdlTests = existsSync(
-    path.join(projectFolderPath, 'tests', 'scripts', 'xcdl-export.mjs')
-  )
-
   const branches = gitBranches(projectFolderPath)
   context.hasBranchMaster = branches.includes('master')
   context.hasBranchDevelopment = branches.includes('development')
@@ -1285,6 +1277,14 @@ export const computeContext = ({
       : 'website/doxygen'
   context.hasDoxygenConfig =
     context.topConfig.useDoxygen === true || hasDoxyfileIn(context.doxygenFolder)
+
+  // The projects whose top `xcdl-export` action also generates the CMake
+  // and Meson files of the test programs, from the `xcdl-*.jsonc` files in
+  // `tests/sources` (the IVe projects; in IIIe, the test sources are in a
+  // separate project).
+  context.hasXcdlTests = (context.topConfig.xcdlExportPatterns ?? []).some(
+    (pattern) => pattern.startsWith('tests/sources/')
+  )
 
   if (!options?.doQuiet) {
     console.log()

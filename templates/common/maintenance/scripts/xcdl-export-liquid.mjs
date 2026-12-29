@@ -444,7 +444,7 @@ const generateFiles = (xcdlJsoncPath) => {
     package: packageJson,
     xcdl: xcdlJson,
     // A package (an `xcdl-package.*` file) is installed by xpm, and added
-    // from its `xpacks` folder; any other xcdl file (like `xcdl-test.*`)
+    // from its `xpacks` folder; any other xcdl file (like `xcdl-library.*`)
     // describes a library or a test of the project, added from its own
     // folder. The templates differ in a few places.
     isPackage: path.basename(xcdlJsoncPath).startsWith('xcdl-package.'),

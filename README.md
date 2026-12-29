@@ -551,8 +551,9 @@ Booleans (`true`/`false`):
 - `hasXcdlPackage` (an `xcdl-package.jsonc` or `xcdl-package.json` in
   the top folder; without it, the `xcdl` skill, the `xcdl-export`
   script, its templates, and its action are not generated)
-- `hasXcdlTests` (a `tests/scripts/xcdl-export.mjs`; without it, the
-  `xcdl` skill does not describe `xcdl-test.jsonc` and the tests exporter)
+- `hasXcdlTests` (a pattern in `xcdlExportPatterns` that begins with
+  `tests/sources/`; without it, the `xcdl` skill does not describe the
+  `xcdl-*.jsonc` files of the tests)
 - `hasBranchMaster`
 - `hasBranchDevelopment`
 - `hasBranchXpackDevelopment`

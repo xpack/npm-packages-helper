@@ -401,7 +401,7 @@ output, as its evidence.
 {%- endif %}
 {%- if hasXcdlPackage %}; every source file registered in
   `xcdl-package.jsonc`, and the top-level `CMakeLists.txt` and
-  `meson.build` matching the output of `npm run xcdl-export` (they are
+  `meson.build` matching the output of `xpm run xcdl-export` (they are
   never edited by hand).
 {%- else %}; every source file listed in the CMake files.
 {%- endif %}
