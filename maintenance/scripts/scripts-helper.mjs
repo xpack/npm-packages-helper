@@ -528,6 +528,9 @@ export const topConfigProperties = {
     // Globs of files to skip when running xcdl-export, added to the
     // default ones.
     'xcdlExportIgnore',
+    // Globs of xcdl files for which `xcdl-export` does not generate the
+    // meson.build files; `skipMeson` applies to all of them.
+    'xcdlExportSkipMeson',
   ],
   // Optional arrays of globs of files to process, replacing the default
   // list of the script. Missing means use the defaults; an explicit empty
