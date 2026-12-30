@@ -136,7 +136,17 @@ out
 
 # ----- custom -----
 
+{% if topConfig.includeMicroTestPlus -%}
+# All the xPacks are installed by xpm, except µTest++, which is included in
+# the project. A file cannot be included again if its folder is excluded, so
+# the exclusions are for the content of each level.
+/xpacks/*
+!/xpacks/@micro-os-plus/
+/xpacks/@micro-os-plus/*
+!/xpacks/@micro-os-plus/micro-test-plus/
+{%- else -%}
 xpacks/
+{%- endif %}
 
 .tap
 

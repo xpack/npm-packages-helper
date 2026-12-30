@@ -558,6 +558,8 @@ export const topConfigProperties = {
     'hasTriggerPublish',
     'hasTriggerPublishPreview',
     'hasWebsite',
+    // Keep µTest++, installed by xpm, in the Git repository.
+    'includeMicroTestPlus',
     'isJavascript',
     // Used only through npm, never installed by xpm; no xpack section.
     'isNpmOnly',

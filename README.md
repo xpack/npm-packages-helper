@@ -439,6 +439,7 @@ The top `xpack.github.io` project:
     "hasTriggerPublish": false,
     "hasTriggerPublishPreview": true,
     "hasWebsite": true,
+    "includeMicroTestPlus": false,
     "isJavascript": false,
     "isOrganisationWeb": true,
     "isTypescript": false,
@@ -508,6 +509,9 @@ Booleans (`true`/`false`):
 - `hasTriggerPublish`
 - `hasTriggerPublishPreview`
 - `hasWebsite`
+- `includeMicroTestPlus`: keep µTest++ in the Git repository of the project;
+  the generated `.gitignore` excludes the content of the top `xpacks`
+  folder, except `@micro-os-plus/micro-test-plus`; false by default
 - `isJavascript`
 - `isNpmOnly`: the package is used only through npm (for example a helper
   linked in `node_modules`) and is never installed by xpm; the generated
