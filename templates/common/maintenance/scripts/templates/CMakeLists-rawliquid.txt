@@ -279,19 +279,19 @@ message (
 # compiling them again for each one.
 #
 # The public part is linked PUBLIC, so that the consumers get the public
-# definitions and the public parts of the dependencies. The private part is
-# linked PRIVATE: its sources are compiled into this library, and its
-# definitions apply only to them, after any options prepended by the
-# consumer. The dependencies are not linked, only their public parts: the
-# consumer links each of them, either as an objects library, or as an
-# interface library.
-{%- if hasSources %}
+# definitions and the public parts of the dependencies. The full interface
+# library is linked PRIVATE: its sources, and those of its dependencies, if
+# any, are compiled into this library, and the private definitions apply only
+# to them, after any options prepended by the consumer. The consumer must not
+# link the dependencies again, since their sources are already here.
+{%- if component.hasArtefactSources %}
 add_library ({{nameDash}}-{{objectsSuffix}} OBJECT EXCLUDE_FROM_ALL)
 
 target_link_libraries (
   {{nameDash}}-{{objectsSuffix}}
   PUBLIC {{nameDash}}-public-interface
-  PRIVATE {{nameDash}}-private-interface
+  PRIVATE{% for dependency in objectsArtefact.components %}{% assign dependencyDoubleColon = dependency | replace_first: '.', '::' | replace: '.', '-' %}{% if forloop.first %} {% else %}
+          {% endif %}"{{dependencyDoubleColon}}"{% endfor %}
 )
 
 # Propagate the object files to the consumers via INTERFACE_SOURCES, so that
@@ -355,8 +355,8 @@ message (
 # objects library for the code that has weak symbols.
 #
 # The public part is linked PUBLIC, so that the consumers get the public
-# definitions and the public parts of the dependencies. The dependencies are
-# not linked, only their public parts: the consumer links each of them.
+# definitions and the public parts of the dependencies. The consumer must not
+# link the dependencies again, since their sources are already here.
 add_library ({{nameDash}}-{{staticSuffix}} STATIC EXCLUDE_FROM_ALL)
 
 set_target_properties (
@@ -364,15 +364,17 @@ set_target_properties (
   PROPERTIES OUTPUT_NAME {{staticArtefact.fileName}}
 )
 
-# The private part is linked PRIVATE: its sources are compiled into this
-# library, and its definitions apply only to them, after any options
-# prepended by the consumer. The sources are compiled here even when the
-# objects library also exists, so that each library is configured by the
-# consumer on its own target, independently of the other.
+# The full interface library is linked PRIVATE: its sources, and those of its
+# dependencies, if any, are compiled into this library, and the private
+# definitions apply only to them, after any options prepended by the
+# consumer. The sources are compiled here even when the objects library also
+# exists, so that each library is configured by the consumer on its own
+# target, independently of the other.
 target_link_libraries (
   {{nameDash}}-{{staticSuffix}}
   PUBLIC {{nameDash}}-public-interface
-  PRIVATE {{nameDash}}-private-interface
+  PRIVATE{% for dependency in staticArtefact.components %}{% assign dependencyDoubleColon = dependency | replace_first: '.', '::' | replace: '.', '-' %}{% if forloop.first %} {% else %}
+          {% endif %}"{{dependencyDoubleColon}}"{% endfor %}
 )
 
 if (COMMAND xpack_display_target_lists)

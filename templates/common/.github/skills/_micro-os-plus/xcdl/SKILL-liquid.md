@@ -76,7 +76,10 @@ the tests{% endif %}:
   category is an error; the plain array of strings is deprecated, and
   must not be used in new files;
 - `cdlArtefacts`, which selects the static and object libraries (only in
-  the CMake files);
+  the CMake files); the `dependencies` of an artefact are the components
+  whose sources are compiled into it, each together with its own
+  dependencies; usually only the component itself (for example a
+  platform, which brings the device, which brings the architecture);
 - `description`, which is copied into a comment.
 
 All the other properties (`generatedFile`, `activeIf`, `defaultValue`,
@@ -85,6 +88,13 @@ informative only. The exporter does not check the property names: a
 property it does not read, for example `compilerOptions` written
 instead of `publicCompilerOptions`, is ignored without any warning,
 and its values do not reach the generated files.
+
+In `cdlArtefacts`, the `fileName` of a static library sets the name of
+the archive, but the `folderName` of an objects library is also
+informative only: it is the folder intended for the object files, to be
+used by the future `xcdl` tool. CMake cannot set this folder; it always
+uses `CMakeFiles/<target>.dir`, in the binary folder of the target. Keep
+the property in the definitions.
 
 ## Macros
 
