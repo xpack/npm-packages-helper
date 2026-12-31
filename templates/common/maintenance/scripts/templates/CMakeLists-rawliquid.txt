@@ -239,7 +239,7 @@ if (COMMAND xpack_display_target_lists)
 endif ()
 
 # -----------------------------------------------------------------------------
-# Alias.
+# Aliases.
 
 # Export an alias target using namespaced syntax (Project::Target). This is the
 # canonical pattern for consumption via target_link_libraries(), whether the
@@ -250,12 +250,21 @@ endif ()
 # read-only; properties must be set on the underlying target, not on the alias
 # itself.
 # https://cmake.org/cmake/help/v3.20/command/add_library.html#alias-libraries
+
+add_library (
+  {{nameDoubleColon}}-public ALIAS {{nameDash}}-public-interface
+)
+message (
+  VERBOSE
+  "a> {{nameDoubleColon}}-public -> {{nameDash}}-public-interface"
+)
+
 add_library (
   {{nameDoubleColon}} ALIAS {{nameDash}}-interface
 )
 message (
   VERBOSE
-  "> {{nameDoubleColon}} -> {{nameDash}}-interface"
+  "a> {{nameDoubleColon}} -> {{nameDash}}-interface"
 )
 
 {%- if component.alias %}
@@ -265,7 +274,7 @@ add_library (
 )
 message (
   VERBOSE
-  "> {{aliasDoubleColon}} -> {{nameDash}}-interface"
+  "a> {{aliasDoubleColon}} -> {{nameDash}}-interface"
 )
 {%- endif %}
 
@@ -327,7 +336,7 @@ add_library (
 )
 message (
   VERBOSE
-  "> {{nameDoubleColon}}-{{objectsSuffix}} -> {{nameDash}}-{{objectsSuffix}}"
+  "a> {{nameDoubleColon}}-{{objectsSuffix}} -> {{nameDash}}-{{objectsSuffix}}"
 )
 
 {%- if component.alias %}
@@ -338,7 +347,7 @@ add_library (
 )
 message (
   VERBOSE
-  "> {{aliasDoubleColon}}-{{objectsSuffix}} -> {{nameDash}}-{{objectsSuffix}}"
+  "a> {{aliasDoubleColon}}-{{objectsSuffix}} -> {{nameDash}}-{{objectsSuffix}}"
 )
 {%- endif %}
 {%- endif %}
@@ -391,7 +400,7 @@ add_library (
 )
 message (
   VERBOSE
-  "> {{nameDoubleColon}}-{{staticSuffix}} -> {{nameDash}}-{{staticSuffix}}"
+  "a> {{nameDoubleColon}}-{{staticSuffix}} -> {{nameDash}}-{{staticSuffix}}"
 )
 
 {%- if component.alias %}
@@ -402,7 +411,7 @@ add_library (
 )
 message (
   VERBOSE
-  "> {{aliasDoubleColon}}-{{staticSuffix}} -> {{nameDash}}-{{staticSuffix}}"
+  "a> {{aliasDoubleColon}}-{{staticSuffix}} -> {{nameDash}}-{{staticSuffix}}"
 )
 {%- endif %}
 {%- endif %}
