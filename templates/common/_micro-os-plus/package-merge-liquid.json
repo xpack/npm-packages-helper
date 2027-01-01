@@ -75,9 +75,7 @@
     "actions": {
       "xpm-deep-clean": "del-cli xpacks",
       "xpm-install": "xpm install",
-      "xpm-link": "xpm link"{%- if topConfig.isSuite %},
-      "xpm-install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=xpm-install -- xpm run xpm-install",
-      "xpm-link-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=xpm-link -- xpm run xpm-link"{%- endif %},
+      "xpm-link": "xpm link",
       "update-and-format": [
         "npm run generate-top-commons"{% if hasFolderTestsPackage %},
         "npm run --prefix tests generate-tests-commons"{% endif %},
@@ -90,6 +88,9 @@
       "cmake-format": "node maintenance/scripts/cmake-format.mjs{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.cmakeFormatIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.cmakeFormatPatterns and topConfig.cmakeFormatPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.cmakeFormatPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}",
       "clang-format": "node maintenance/scripts/clang-format.mjs{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.clangFormatIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.clangFormatPatterns and topConfig.clangFormatPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.clangFormatPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}",
       "jsonc-format": "node maintenance/scripts/jsonc-format.mjs{%- for glob in topConfig.scriptsIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- for glob in topConfig.jsoncFormatIgnore %} --ignore \"{{ glob }}\"{%- endfor %}{%- if topConfig.jsoncFormatPatterns and topConfig.jsoncFormatPatterns.size == 0 %} --skip{%- else %}{%- for glob in topConfig.jsoncFormatPatterns %} \"{{ glob }}\"{%- endfor %}{%- endif %}"{% if topConfig.isSuite %},
+      "xpm-install-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=xpm-install -- xpm run xpm-install",
+      "xpm-link-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=xpm-link -- xpm run xpm-link",
+      "update-and-format-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=update-and-format -- xpm run update-and-format",
       "xcdl-export-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=xcdl-export -- xpm run xcdl-export -- --quiet",
       "cmake-format-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=cmake-format -- xpm run cmake-format",
       "clang-format-submodules": "node maintenance/scripts/foreach-submodule.mjs --has-xpm-action=clang-format -- xpm run clang-format",
