@@ -75,6 +75,15 @@ the tests{% endif %}:
   the `remove` category is accepted, but not used, and any other
   category is an error; the plain array of strings is deprecated, and
   must not be used in new files;
+- `publicLinkerScripts`, an array of linker script paths, relative to
+  the folder of the xcdl file; each is passed to the linker with `-T`,
+  in the given order, and added to `INTERFACE_LINK_DEPENDS`, so that a
+  change of a script relinks the consumers (only in the CMake files).
+  **The order is important:** a memory map must reach the linker before
+  the sections which use its regions. Keep the order in the array, and in
+  `dependencies`, list the component with the memory map before the one
+  with the sections; the scripts of a component come before those of its
+  dependencies. Do not make a sections component depend on a memory one;
 - `cdlArtefacts`, which selects the static and object libraries (only in
   the CMake files); the `dependencies` of an artefact are the components
   whose sources are compiled into it, each together with its own
